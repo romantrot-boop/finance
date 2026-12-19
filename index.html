@@ -153,6 +153,10 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
         <h3 class="text-sm font-bold text-white">Параметры вклада DenizBank</h3>
+        <div>
+          <label class="block text-slate-400 mb-1">Текущий баланс DenizBank (₺)</label>
+          <input id="denizEditBal" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white" />
+        </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-slate-400 mb-1">Неснижаемый (₺)</label>
@@ -180,6 +184,7 @@
         </div>
         <input type="range" id="simSlider" min="0" max="250000" step="5000" value="0" />
         <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-400">Курс перевода:</span><span id="simCurrentRate" class="font-bold text-sky-400">1 ₺ = 1,6228 ₽</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Получите в рублях:</span><span id="simRubReceived" class="font-bold text-white">0 ₽</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Остаток тела (под %):</span><span id="simNewPrincipal" class="font-bold text-slate-200">0 ₺</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Новый доход в день:</span><span id="simNewDaily" class="font-bold text-emerald-400">0,00 ₺</span></div>
@@ -397,6 +402,8 @@
         tryMinBalance: 25000,
         tryRateGross: 38.0,
         tryTax: 17.5,
+        autoCapitalize: true,
+        lastInterestDate: todayIso(),
         rubCards: [
           { id: 'rc1', name: 'Т-Банк', balance: 95000 },
           { id: 'rc2', name: 'Сбербанк', balance: 85220 },
@@ -409,7 +416,11 @@
           { id: 'd3', name: 'Т-Банк', type: 'Кредитка', total: 176126, comment: 'Грейс-период', schedule: [{ id: 's4', date: '2027-01-17', amount: 108486 }] },
           { id: 'd4', name: 'Сбербанк', type: 'Кредитка', total: 148521.51, comment: '•• 3559', schedule: [{ id: 's5', date: '2027-01-31', amount: 15601.22 }] }
         ],
-        transactions: []
+        transactions: [
+          { id: 't1', date: '2026-12-19', desc: 'Начальный баланс DenizBank (TRY)', amount: 431413.22, currency: 'TRY' },
+          { id: 't2', date: '2026-12-19', desc: 'Начальный баланс Карты РФ (RUB)', amount: 255220, currency: 'RUB' },
+          { id: 't3', date: '2026-12-16', desc: 'Банк России: платёж за декабрь 2026', amount: -21229, currency: 'RUB' }
+        ]
       };
 
       let state = loadLocal();
@@ -442,9 +453,66 @@
       function loadLocal() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) return Object.assign(clone(DEFAULT_STATE), JSON.parse(raw));
+          if (raw) {
+            const parsed = Object.assign(clone(DEFAULT_STATE), JSON.parse(raw));
+            if (!Array.isArray(parsed.transactions) || parsed.transactions.length === 0) {
+              parsed.transactions = clone(DEFAULT_STATE.transactions);
+            }
+            if (typeof parsed.autoCapitalize !== 'boolean') {
+              parsed.autoCapitalize = true;
+            }
+            if (!parsed.lastInterestDate) {
+              parsed.lastInterestDate = todayIso();
+            }
+            return parsed;
+          }
         } catch (_) {}
         return clone(DEFAULT_STATE);
+      }
+
+      function applyDailyCapitalization() {
+        if (!state.autoCapitalize) {
+          state.lastInterestDate = todayIso();
+          saveLocal();
+          return;
+        }
+        const todayStr = todayIso();
+        const lastStr = state.lastInterestDate || todayStr;
+        if (lastStr >= todayStr) return;
+
+        const lastMs = new Date(lastStr + 'T00:00:00Z').getTime();
+        const todayMs = new Date(todayStr + 'T00:00:00Z').getTime();
+        const diffDays = Math.floor((todayMs - lastMs) / 86400000);
+        if (diffDays <= 0 || diffDays > 365) {
+          state.lastInterestDate = todayStr;
+          saveLocal();
+          return;
+        }
+
+        const netRate = (Number(state.tryRateGross) || 0) * (1 - (Number(state.tryTax) || 0) / 100);
+        const dailyRate = (netRate / 100) / 365;
+        let totalInterest = 0;
+
+        for (let i = 0; i < diffDays; i++) {
+          const earn = Math.max(0, (Number(state.tryBalance) || 0) - (Number(state.tryMinBalance) || 0));
+          const dayInt = earn * dailyRate;
+          if (dayInt > 0) {
+            state.tryBalance = (Number(state.tryBalance) || 0) + dayInt;
+            totalInterest += dayInt;
+          }
+        }
+
+        state.lastInterestDate = todayStr;
+        if (totalInterest > 0.01) {
+          state.transactions.unshift({
+            id: 'int_' + Date.now(),
+            date: todayStr,
+            desc: 'DenizBank: капитализация (' + diffDays + ' дн.)',
+            amount: Number(totalInterest.toFixed(2)),
+            currency: 'TRY'
+          });
+        }
+        saveLocal();
       }
 
       function saveLocal() {
@@ -523,7 +591,7 @@
               'Authorization': 'Bearer ' + cfg.key,
               'Prefer': 'resolution=merge-duplicates,return=minimal'
             },
-            body: JSON.stringify({ id: 'default', payload: state, updated_at: new Date().toISOString() })
+            body: JSON.stringify({ id: 'default', payload: state, data: state, updated_at: new Date().toISOString() })
           });
           if (!res.ok) {
             let details = '';
@@ -541,7 +609,7 @@
         if (!cfg.url || !cfg.key) { showStatus('cloudStatus', 'Укажите Project URL и API Key Supabase.', false); return; }
         saveSbCreds(cfg);
         try {
-          const endpoint = cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?id=eq.default&select=payload';
+          const endpoint = cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?id=eq.default&select=payload,data';
           const res = await fetch(endpoint, {
             headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
           });
@@ -551,8 +619,9 @@
             throw new Error('HTTP ' + res.status + (details ? ' — ' + details : ''));
           }
           const rows = await res.json();
-          if (Array.isArray(rows) && rows.length && rows[0].payload) {
-            state = Object.assign(clone(DEFAULT_STATE), rows[0].payload);
+          const cloudData = Array.isArray(rows) && rows.length ? (rows[0].payload || rows[0].data) : null;
+          if (cloudData) {
+            state = Object.assign(clone(DEFAULT_STATE), cloudData);
             saveLocal();
             renderAll();
             showStatus('cloudStatus', '✓ Данные загружены из облака!', true);
@@ -611,6 +680,7 @@
 
       function renderSimulator() {
         const tr = Number(document.getElementById('simSlider').value) || 0;
+        const rate = state.rate || 1.6228;
         const earning = Math.max(0, state.tryBalance - state.tryMinBalance);
         const newEarn = Math.max(0, earning - tr);
         const net = state.tryRateGross * (1 - state.tryTax / 100);
@@ -618,10 +688,11 @@
         const oldM = earning * (Math.pow(1 + daily, 30) - 1);
         const newM = newEarn * (Math.pow(1 + daily, 30) - 1);
         document.getElementById('simTransferTryBadge').textContent = fmt(tr, 0) + ' ₺';
-        document.getElementById('simRubReceived').textContent = fmt(tr * state.rate, 0) + ' ₽';
+        document.getElementById('simCurrentRate').textContent = '1 ₺ = ' + rate.toFixed(4).replace('.', ',') + ' ₽';
+        document.getElementById('simRubReceived').textContent = fmt(tr * rate, 0) + ' ₽';
         document.getElementById('simNewPrincipal').textContent = fmt(newEarn, 0) + ' ₺';
         document.getElementById('simNewDaily').textContent = fmt(newEarn * daily, 2) + ' ₺';
-        document.getElementById('simLossMonthly').textContent = '-' + fmt((oldM - newM) * state.rate, 0) + ' ₽ / мес';
+        document.getElementById('simLossMonthly').textContent = '-' + fmt((oldM - newM) * rate, 0) + ' ₽ / мес';
       }
 
       function renderAll() {
@@ -661,11 +732,12 @@
           const before = remRub;
           remRub -= due;
           if (remRub >= 0) {
-            return '<div class="flex justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800"><div><div class="font-semibold text-slate-200">' + esc(monthLabel(ym)) + '</div><div class="text-[11px] text-slate-400">Платежи: ' + fmt(due,0) + ' ₽</div></div><span class="font-bold text-emerald-400">0 ₺</span></div>';
+            return '<div class="flex justify-between items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800"><div><div class="font-semibold text-slate-200">' + esc(monthLabel(ym)) + '</div><div class="text-[11px] text-slate-400">Платежи: ' + fmt(due,0) + ' ₽ · Остаток ₽: ' + fmt(remRub,0) + ' ₽</div></div><span class="font-bold text-emerald-400 shrink-0">0 ₺</span></div>';
           }
-          const needTry = Math.ceil((before > 0 ? due - before : due) / rate);
+          const shortfallRub = before > 0 ? due - before : due;
+          const needTry = Math.ceil(shortfallRub / rate);
           remRub = 0;
-          return '<div class="flex justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25"><div><div class="font-semibold text-amber-200">' + esc(monthLabel(ym)) + '</div><div class="text-[11px] text-amber-300/80">Платежи: ' + fmt(due,0) + ' ₽</div></div><span class="font-bold text-amber-400">' + fmt(needTry,0) + ' ₺</span></div>';
+          return '<div class="flex justify-between items-center gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25"><div><div class="font-semibold text-amber-200">' + esc(monthLabel(ym)) + '</div><div class="text-[11px] text-amber-300/80">Платежи: ' + fmt(due,0) + ' ₽ · Не хватает: ' + fmt(shortfallRub,0) + ' ₽</div></div><span class="font-bold text-amber-400 shrink-0">' + fmt(needTry,0) + ' ₺</span></div>';
         }).join('');
         document.getElementById('transferAdviceList').innerHTML = adviceHtml || '<div class="text-slate-400">Нет платежей по графику.</div>';
 
@@ -687,9 +759,11 @@
         document.getElementById('dailyNetRub').textContent = '≈ +' + fmt(dailyTry * rate, 0) + ' ₽';
         document.getElementById('monthlyNetTry').textContent = '+' + fmt(monthlyTry, 0) + ' ₺';
         document.getElementById('monthlyNetRub').textContent = '≈ +' + fmt(monthlyTry * rate, 0) + ' ₽';
+        document.getElementById('denizEditBal').value = tryBal;
         document.getElementById('denizEditMin').value = state.tryMinBalance;
         document.getElementById('denizEditGross').value = state.tryRateGross;
         document.getElementById('denizEditTax').value = state.tryTax;
+        document.getElementById('compoundToggle').checked = Boolean(state.autoCapitalize);
         renderSimulator();
 
         // Долги
@@ -799,13 +873,28 @@
         });
 
         document.getElementById('btnSaveDenizParams').addEventListener('click', () => {
-          state.tryMinBalance = Math.max(0, parseFloat(document.getElementById('denizEditMin').value) || 0);
-          state.tryRateGross = Math.max(0, parseFloat(document.getElementById('denizEditGross').value) || 0);
-          state.tryTax = Math.max(0, parseFloat(document.getElementById('denizEditTax').value) || 0);
-          saveLocal(); renderAll();
-          showStatus('denizStatus', '✓ Параметры DenizBank сохранены.', true);
+          const newBal = parseFloat(document.getElementById('denizEditBal').value);
+          if (!isNaN(newBal) && newBal >= 0) {
+            state.tryBalance = newBal;
+          }
+          const newMin = parseFloat(document.getElementById('denizEditMin').value);
+          if (!isNaN(newMin) && newMin >= 0) state.tryMinBalance = newMin;
+          const newGross = parseFloat(document.getElementById('denizEditGross').value);
+          if (!isNaN(newGross) && newGross >= 0) state.tryRateGross = newGross;
+          const newTax = parseFloat(document.getElementById('denizEditTax').value);
+          if (!isNaN(newTax) && newTax >= 0) state.tryTax = newTax;
+          saveLocal();
+          renderAll();
+          showStatus('denizStatus', '✓ Параметры вклада сохранены!', true);
         });
-        document.getElementById('compoundToggle').addEventListener('change', renderAll);
+        document.getElementById('compoundToggle').addEventListener('change', (e) => {
+          state.autoCapitalize = e.target.checked;
+          if (state.autoCapitalize && !state.lastInterestDate) {
+            state.lastInterestDate = todayIso();
+          }
+          saveLocal();
+          renderAll();
+        });
         document.getElementById('simSlider').addEventListener('input', renderSimulator);
 
         document.getElementById('btnOpenBalModal').addEventListener('click', () => {
@@ -899,6 +988,7 @@
       document.addEventListener('DOMContentLoaded', () => {
         initEvents();
         loadSbCreds();
+        applyDailyCapitalization();
         renderAll();
         fetchDailyRate(false);
       });
