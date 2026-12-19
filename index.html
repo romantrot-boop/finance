@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>FinBalance — DenizBank &amp; РФ</title>
+  <title>Финансы — TRY / RUB / USD</title>
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Финансы" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,48 +19,72 @@
     };
   </script>
   <style>
-    :root { --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background-color: #0b0f17; color: #f1f5f9; font-family: 'Inter', system-ui, -apple-system, sans-serif; min-height: 100%; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: #0b0f17; color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100%;
+    }
     .app-header { padding-top: calc(12px + var(--safe-top)); }
-    .app-content { padding-top: calc(78px + var(--safe-top)); padding-bottom: calc(108px + var(--safe-bottom)); }
+    .app-content { padding-top: calc(76px + var(--safe-top)); padding-bottom: calc(104px + var(--safe-bottom)); }
     .bottom-nav { padding-bottom: calc(10px + var(--safe-bottom)); }
-    .tab-panel { display: none; animation: fadeSlide 0.2s ease-out; }
+    .tab-panel { display: none; animation: fadeSlide .18s ease-out; }
     .tab-panel.active { display: block; }
-    @keyframes fadeSlide { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .modal-overlay { display: none; pointer-events: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px); align-items: flex-end; justify-content: center; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(22, 30, 46, .94) 0%, rgba(16, 22, 35, .98) 100%);
+      border: 1px solid #1f293d;
+    }
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, .78); backdrop-filter: blur(8px);
+      align-items: flex-end; justify-content: center;
+    }
     @media (min-width: 640px) { .modal-overlay { align-items: center; padding: 16px; } }
-    .modal-overlay.open { display: flex; pointer-events: auto; }
-    .glass-card { background: linear-gradient(180deg, rgba(22,30,46,0.94) 0%, rgba(16,22,35,0.98) 100%); border: 1px solid #1f293d; }
-    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; background: #1f293d; outline: none; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #10b981; border: 3px solid #0b0f17; cursor: pointer; }
+    .modal-overlay.open { display: flex; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 999px; background: #1f293d; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #10b981; border: 3px solid #0b0f17; cursor: pointer;
+    }
     button { cursor: pointer; }
   </style>
 </head>
 <body class="bg-[#0b0f17] text-slate-100 antialiased">
-  <!-- Верхняя шапка -->
+
+  <!-- Шапка -->
   <header class="app-header fixed top-0 left-0 right-0 z-40 bg-[#0b0f17]/90 backdrop-blur-xl border-b border-slate-800/80">
     <div class="max-w-[480px] mx-auto px-4 pb-3 flex items-center justify-between gap-2">
       <div>
         <h1 id="headerTitle" class="text-xl font-bold tracking-tight text-white">Обзор</h1>
-        <p class="text-[11px] text-slate-400">Курс: <span id="headerRate" class="text-slate-200 font-medium">1 ₺ = 1,6228 ₽</span> · <span id="rateMeta">офлайн</span></p>
+        <p class="text-[11px] text-slate-400">Курс: <span id="headerRate" class="text-slate-200 font-medium">1 ₺ = 1,6228 ₽</span></p>
       </div>
-      <button type="button" id="btnOpenTxModal" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 transition text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-full shadow-lg shadow-emerald-500/20">
+      <button type="button" id="btnOpenTxModal" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 transition text-slate-950 font-semibold text-sm px-3.5 py-2 rounded-full shadow-lg shadow-emerald-500/20 shrink-0">
         <span>+ Операция</span>
       </button>
     </div>
   </header>
 
   <main class="app-content max-w-[480px] mx-auto px-4">
-    <!-- ОБЗОР -->
+
+    <!-- ======================= 1. ОБЗОР ======================= -->
     <section id="tab-overview" class="tab-panel active space-y-4">
       <div class="rounded-3xl p-5 bg-gradient-to-br from-emerald-600/25 via-[#131d2e] to-[#101726] border border-emerald-500/25 shadow-xl">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-medium uppercase tracking-wider text-emerald-300/90">Чистая позиция</span>
           <span id="coverageBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 font-medium">0%</span>
         </div>
         <div id="netPositionVal" class="text-3xl font-extrabold tracking-tight text-white mt-1">0 ₽</div>
-        <div id="netPositionTry" class="text-xs font-semibold text-emerald-300/90 mt-0.5">≈ 0 ₺</div>
+        <div id="netPositionTry" class="text-xs font-semibold text-emerald-300/80 mt-0.5">≈ 0 ₺</div>
 
         <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-700/50">
           <div>
@@ -76,15 +101,15 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <div id="cardDeniz" class="glass-card rounded-2xl p-4">
+        <div id="cardDeniz" class="glass-card rounded-2xl p-4 cursor-pointer active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">DenizBank (TRY)</span>
-            <span id="overviewNetRateBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">0%</span>
+            <span id="overviewNetRateBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">31,35%</span>
           </div>
           <div id="overviewTryVal" class="text-lg font-bold text-white mt-1.5">0 ₺</div>
           <div id="overviewTryInRub" class="text-xs text-slate-400 mt-0.5">≈ 0 ₽</div>
         </div>
-        <div id="cardRub" class="glass-card rounded-2xl p-4">
+        <div id="cardRub" class="glass-card rounded-2xl p-4 cursor-pointer active:scale-[0.98] transition">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-400">Карты РФ (RUB)</span>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">₽</span>
@@ -94,29 +119,48 @@
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-3">
+      <!-- Карта Bybit (USD) -->
+      <div id="cardBybit" class="glass-card rounded-2xl p-4 border-amber-500/25 cursor-pointer active:scale-[0.99] transition">
         <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-amber-400">BYBIT Card (USD)</span>
+            <span id="overviewBybitAprBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">Earn 10,89%</span>
+          </div>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Кэшбэк <span id="overviewBybitCb">+$42,46</span></span>
+        </div>
+        <div class="flex items-baseline justify-between mt-2">
+          <div id="overviewBybitUsd" class="text-xl font-extrabold text-white">$887,51</div>
+          <div class="text-right text-xs text-slate-400">
+            <span id="overviewBybitRub" class="font-semibold text-slate-200">≈ 0 ₽</span> · <span id="overviewBybitTry">≈ 0 ₺</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нужно ли переводить лиры? -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-white">Нужно ли переводить лиры?</h2>
           <span class="text-[10px] text-slate-400">По текущим ₽</span>
         </div>
         <div id="transferAdviceList" class="space-y-2 text-xs"></div>
       </div>
 
+      <!-- Ближайшие платежи -->
       <div class="glass-card rounded-2xl p-4">
         <h2 class="text-sm font-bold text-white mb-3">Ближайшие платежи</h2>
         <div id="upcomingTimeline" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- DENIZBANK -->
+    <!-- ======================= 2. DENIZBANK ======================= -->
     <section id="tab-deniz" class="tab-panel space-y-4">
       <div class="rounded-3xl p-5 bg-gradient-to-br from-sky-600/20 via-[#131d2e] to-[#101726] border border-sky-500/25">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">DenizBank Captain · TRY</span>
+          <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">DenizBank · TRY</span>
           <span class="text-[11px] text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded-full">TRY</span>
         </div>
         <div id="denizTotalTry" class="text-3xl font-extrabold text-white mt-2">0,00 ₺</div>
-        <div id="denizTotalRub" class="text-xs text-slate-400 mt-0.5">≈ 0 ₽</div>
+        <div id="denizTotalRub" class="text-xs text-slate-400 mt-0.5">≈ 0 ₽ по текущему курсу</div>
         <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-700/50 text-xs">
           <div>
             <div class="text-slate-400">Неснижаемый (0%)</div>
@@ -131,50 +175,46 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-white">Доход по депозиту</span>
-          <label class="flex items-center gap-2 text-xs text-slate-300">
+          <span class="text-sm font-bold text-white">Параметры DenizBank</span>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
             <span>Капитализация</span>
             <input type="checkbox" id="compoundToggle" checked class="w-4 h-4 accent-emerald-500 rounded" />
           </label>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[11px] text-slate-400">Чистыми за 1 день</div>
-            <div id="dailyNetTry" class="text-lg font-bold text-emerald-400 mt-1">+0,00 ₺</div>
-            <div id="dailyNetRub" class="text-xs text-slate-400">≈ +0 ₽</div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Баланс (₺)</label>
+            <input id="denizBalInput" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
-          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[11px] text-slate-400">Прогноз за 30 дней</div>
-            <div id="monthlyNetTry" class="text-lg font-bold text-emerald-400 mt-1">+0 ₺</div>
-            <div id="monthlyNetRub" class="text-xs text-slate-400">≈ +0 ₽</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
-        <h3 class="text-sm font-bold text-white">Параметры вклада DenizBank</h3>
-        <div>
-          <label class="block text-slate-400 mb-1">Текущий баланс DenizBank (₺)</label>
-          <input id="denizEditBal" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white" />
-        </div>
-        <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-slate-400 mb-1">Неснижаемый (₺)</label>
-            <input id="denizEditMin" type="number" step="100" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+            <input id="denizMinInput" type="number" step="100" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Ставка (%)</label>
-            <input id="denizEditGross" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+            <input id="denizGrossInput" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Stopaj (%)</label>
-            <input id="denizEditTax" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white" />
+            <input id="denizTaxInput" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
         </div>
-        <button type="button" id="btnSaveDenizParams" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl">
-          Сохранить параметры вклада
+        <button type="button" id="btnSaveDenizParams" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm py-2.5 rounded-xl">
+          Сохранить параметры DenizBank
         </button>
-        <div id="denizStatus" class="hidden p-2.5 rounded-xl font-medium"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Чистыми за 1 день</div>
+          <div id="dailyNetTry" class="text-lg font-bold text-emerald-400 mt-1">+0,00 ₺</div>
+          <div id="dailyNetRub" class="text-xs text-slate-400">≈ +0 ₽</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Прогноз за 30 дней</div>
+          <div id="monthlyNetTry" class="text-lg font-bold text-emerald-400 mt-1">+0 ₺</div>
+          <div id="monthlyNetRub" class="text-xs text-slate-400">≈ +0 ₽</div>
+        </div>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
@@ -182,9 +222,12 @@
           <h3 class="text-sm font-bold text-white">Симулятор перевода TRY → RUB</h3>
           <span id="simTransferTryBadge" class="text-xs font-bold text-amber-400 bg-amber-500/15 px-2.5 py-0.5 rounded-full">0 ₺</span>
         </div>
-        <input type="range" id="simSlider" min="0" max="250000" step="5000" value="0" />
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
-          <div class="flex justify-between"><span class="text-slate-400">Курс перевода:</span><span id="simCurrentRate" class="font-bold text-sky-400">1 ₺ = 1,6228 ₽</span></div>
+        <div class="text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex justify-between">
+          <span>Текущий курс:</span>
+          <span id="simCurrentRate" class="font-bold text-emerald-400">1 ₺ = 1,6228 ₽</span>
+        </div>
+        <input type="range" id="simSlider" min="0" max="200000" step="5000" value="0" />
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 text-xs">
           <div class="flex justify-between"><span class="text-slate-400">Получите в рублях:</span><span id="simRubReceived" class="font-bold text-white">0 ₽</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Остаток тела (под %):</span><span id="simNewPrincipal" class="font-bold text-slate-200">0 ₺</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Новый доход в день:</span><span id="simNewDaily" class="font-bold text-emerald-400">0,00 ₺</span></div>
@@ -193,24 +236,21 @@
       </div>
     </section>
 
-    <!-- ДОЛГИ -->
+    <!-- ======================= 3. ДОЛГИ ======================= -->
     <section id="tab-debts" class="tab-panel space-y-4">
       <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
         <div>
           <div class="text-xs text-slate-400">Общая сумма долгов</div>
           <div id="debtsTabTotal" class="text-2xl font-extrabold text-amber-400 mt-0.5">0,00 ₽</div>
         </div>
-        <button type="button" id="btnOpenBalModal" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-700">
-          Остатки счетов
+        <button type="button" id="btnAddDebt" class="text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-2.5 rounded-xl shrink-0">
+          + Добавить долг
         </button>
       </div>
-      <button type="button" id="btnOpenAddDebt" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 rounded-2xl">
-        + Добавить банк / долг
-      </button>
       <div id="debtsList" class="space-y-3"></div>
     </section>
 
-    <!-- ОПЕРАЦИИ -->
+    <!-- ======================= 4. ОПЕРАЦИИ ======================= -->
     <section id="tab-tx" class="tab-panel space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-white">История операций</h2>
@@ -219,371 +259,481 @@
       <div id="txList" class="space-y-2.5"></div>
     </section>
 
-    <!-- НАСТРОЙКИ -->
+    <!-- ======================= 5. НАСТРОЙКИ ======================= -->
     <section id="tab-settings" class="tab-panel space-y-4">
-      <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
-        <h2 class="text-sm font-bold text-white">Параметры курса и вклада</h2>
-        <div class="grid grid-cols-2 gap-3">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Курсы валют и вклад</h2>
+        <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
-            <label class="block text-slate-400 mb-1">Курс 1 TRY в RUB</label>
-            <input id="setRate" type="number" step="0.0001" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <label class="block text-slate-400 mb-1">1 TRY = ₽</label>
+            <input id="setRate" type="number" step="0.0001" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">Неснижаемый (₺)</label>
-            <input id="setMinBal" type="number" step="100" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-400 mb-1">Ставка (% годовых)</label>
-            <input id="setGrossRate" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Налог Stopaj (%)</label>
-            <input id="setTaxRate" type="number" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <label class="block text-slate-400 mb-1">1 USD = ₽</label>
+            <input id="setUsdRate" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="btnSaveSettings" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl">Применить</button>
-          <button type="button" id="btnRefreshRate" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-xl border border-slate-700">Обновить курс</button>
+          <button type="button" id="btnSaveSettings" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm py-2.5 rounded-xl">Применить</button>
+          <button type="button" id="btnFetchRates" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm py-2.5 rounded-xl border border-slate-700">Обновить курсы</button>
         </div>
-        <div id="settingsStatus" class="hidden p-2.5 rounded-xl font-medium"></div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-3 text-xs">
+      <!-- Облако Supabase -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-white">Облако (Supabase)</h2>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">REST API</span>
         </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Project URL</label>
-          <input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Publishable / Anon API Key</label>
-          <input id="sbKey" type="password" placeholder="Вставьте ключ Supabase" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1">Таблица</label>
-          <input id="sbTable" type="text" value="finance_state" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Project URL</label>
+            <input id="sbUrl" type="url" placeholder="https://xxx.supabase.co" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Publishable / Anon API Key</label>
+            <input id="sbKey" type="password" placeholder="sb_publishable_... или anon key" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Таблица</label>
+            <input id="sbTable" type="text" value="finance_state" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="btnCloudSave" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2.5 rounded-xl">☁️ Сохранить в облако</button>
-          <button type="button" id="btnCloudLoad" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 rounded-xl border border-slate-700">⬇️ Загрузить из облака</button>
+          <button type="button" id="btnCloudSave" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl">☁️ Сохранить в облако</button>
+          <button type="button" id="btnCloudLoad" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2.5 rounded-xl border border-slate-700">⬇️ Загрузить из облака</button>
         </div>
-        <div id="cloudStatus" class="hidden p-2.5 rounded-xl font-medium"></div>
+        <div id="cloudStatus" class="hidden text-xs p-2.5 rounded-xl font-medium break-all"></div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-2.5">
-        <button type="button" id="btnResetDefaults" class="w-full text-xs text-rose-400 hover:text-rose-300 font-semibold py-2.5 rounded-xl border border-rose-500/25 bg-rose-500/10">
-          Сбросить данные к состоянию на 19 дек 2026
-        </button>
-      </div>
+      <button type="button" id="btnResetDefault" class="w-full text-xs text-rose-400 hover:text-rose-300 font-semibold py-3 rounded-2xl border border-rose-500/25 bg-rose-500/10">
+        Сбросить данные к состоянию на 19 дек 2026
+      </button>
     </section>
   </main>
 
   <!-- Нижняя навигация -->
   <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 bg-[#0b0f17]/95 backdrop-blur-xl border-t border-slate-800/80">
     <div class="max-w-[480px] mx-auto px-2 pt-2 grid grid-cols-5 gap-1">
-      <button type="button" data-tab="overview" data-title="Обзор" class="nav-btn active flex flex-col items-center gap-1 py-1 text-emerald-400"><span class="text-base">🏠</span><span class="text-[10px] font-medium">Обзор</span></button>
-      <button type="button" data-tab="deniz" data-title="DenizBank" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-base">📈</span><span class="text-[10px] font-medium">DenizBank</span></button>
-      <button type="button" data-tab="debts" data-title="Долги" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-base">💳</span><span class="text-[10px] font-medium">Долги</span></button>
-      <button type="button" data-tab="tx" data-title="Операции" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-base">☰</span><span class="text-[10px] font-medium">Операции</span></button>
-      <button type="button" data-tab="settings" data-title="Настройки" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400"><span class="text-base">⚙️</span><span class="text-[10px] font-medium">Настройки</span></button>
+      <button type="button" data-tab="overview" data-title="Обзор" class="nav-btn active flex flex-col items-center gap-1 py-1 text-emerald-400">
+        <span class="text-base leading-none">🏠</span><span class="text-[10px] font-medium">Обзор</span>
+      </button>
+      <button type="button" data-tab="deniz" data-title="DenizBank" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <span class="text-base leading-none">₺</span><span class="text-[10px] font-medium">DenizBank</span>
+      </button>
+      <button type="button" data-tab="debts" data-title="Долги" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <span class="text-base leading-none">💳</span><span class="text-[10px] font-medium">Долги</span>
+      </button>
+      <button type="button" data-tab="tx" data-title="Операции" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <span class="text-base leading-none">≡</span><span class="text-[10px] font-medium">Операции</span>
+      </button>
+      <button type="button" data-tab="settings" data-title="Настройки" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+        <span class="text-base leading-none">⚙️</span><span class="text-[10px] font-medium">Настройки</span>
+      </button>
     </div>
   </nav>
 
-  <!-- Модалка операции -->
-  <div id="txModal" class="modal-overlay" data-modal="txModal">
+  <!-- Модалка: Новая операция -->
+  <div id="txModal" class="modal-overlay">
     <div class="w-full max-w-[480px] bg-[#131a27] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="txModalTitle" class="text-base font-bold text-white">Новая операция</h3>
-        <button type="button" data-close="txModal" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        <h3 class="text-base font-bold text-white">Новая операция</h3>
+        <button type="button" data-close="txModal" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
-      <div class="grid grid-cols-4 gap-1.5 text-xs">
+      <div class="grid grid-cols-4 gap-1.5 text-[11px]">
         <button type="button" data-tx-type="income" class="tx-type-btn py-2 rounded-xl font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Доход</button>
         <button type="button" data-tx-type="expense" class="tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700">Расход</button>
-        <button type="button" data-tx-type="transfer" class="tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700">TRY→RUB</button>
-        <button type="button" data-tx-type="transfer_rub_try" class="tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700">RUB→TRY</button>
+        <button type="button" data-tx-type="transfer" class="tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700">TRY → RUB</button>
+        <button type="button" data-tx-type="transfer_rub_try" class="tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700">RUB → TRY</button>
       </div>
       <div class="space-y-3 text-xs">
-        <div><label class="block text-slate-400 mb-1">Описание</label><input id="txDesc" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
+        <input id="txDesc" type="text" placeholder="Описание (например: Перевод или покупка)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-slate-400 mb-1">Сумма</label><input id="txAmount" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
-          <div id="txCurrencyWrap"><label class="block text-slate-400 mb-1">Валюта</label><select id="txCurrency" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"><option value="TRY">TRY (₺)</option><option value="RUB">RUB (₽)</option></select></div>
+          <input id="txAmount" type="number" step="0.01" placeholder="Сумма" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          <select id="txCurrency" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+            <option value="RUB">RUB (₽)</option>
+            <option value="TRY">TRY (₺)</option>
+            <option value="USD">USD ($)</option>
+          </select>
         </div>
-        <div><label class="block text-slate-400 mb-1">Дата</label><input id="txDate" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
+        <input id="txDate" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" data-close="txModal" class="bg-slate-800 text-slate-200 font-semibold text-sm py-3 rounded-xl border border-slate-700">Отмена</button>
-        <button type="button" id="btnAddTransaction" class="bg-emerald-500 text-slate-950 font-bold text-sm py-3 rounded-xl">Добавить</button>
-      </div>
+      <button type="button" id="btnAddTransaction" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 rounded-xl">Добавить</button>
     </div>
   </div>
 
-  <!-- Модалка карт РФ -->
-  <div id="rubCardsModal" class="modal-overlay" data-modal="rubCardsModal">
+  <!-- Модалка: Карты РФ -->
+  <div id="rubCardsModal" class="modal-overlay">
     <div class="w-full max-w-[480px] max-h-[85vh] overflow-y-auto bg-[#131a27] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">Карты РФ (RUB)</h3>
-        <button type="button" data-close="rubCardsModal" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        <button type="button" data-close="rubCardsModal" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
       <div id="rubCardsRows" class="space-y-2"></div>
-      <button type="button" id="btnAddRubCardRow" class="w-full text-xs font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/25 py-2.5 rounded-xl">+ Добавить карту</button>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" data-close="rubCardsModal" class="bg-slate-800 text-slate-200 font-semibold text-sm py-3 rounded-xl border border-slate-700">Отмена</button>
-        <button type="button" id="btnSaveRubCards" class="bg-emerald-500 text-slate-950 font-bold text-sm py-3 rounded-xl">Сохранить</button>
-      </div>
+      <button type="button" id="btnAddRubCard" class="w-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 py-2.5 rounded-xl border border-slate-700">+ Добавить карту</button>
+      <button type="button" id="btnSaveRubCards" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 rounded-xl">Сохранить</button>
     </div>
   </div>
 
-  <!-- Модалка остатков -->
-  <div id="balModal" class="modal-overlay" data-modal="balModal">
+  <!-- Модалка: Bybit (USD) -->
+  <div id="bybitModal" class="modal-overlay">
     <div class="w-full max-w-[480px] bg-[#131a27] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Остатки счетов</h3>
-        <button type="button" data-close="balModal" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        <h3 class="text-base font-bold text-amber-400">Карта Bybit (USD)</h3>
+        <button type="button" data-close="bybitModal" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
       <div class="space-y-3 text-xs">
-        <div><label class="block text-slate-400 mb-1">DenizBank (TRY ₺)</label><input id="editTry" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
-        <div><label class="block text-slate-400 mb-1">Карты РФ (RUB ₽)</label><input id="editRub" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
+        <div>
+          <label class="block text-slate-400 mb-1">Доступный баланс (USD $)</label>
+          <input id="bybitBalInput" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-400 mb-1">Auto Cashback ($)</label>
+            <input id="bybitCbInput" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Auto-Earn APR (%)</label>
+            <input id="bybitAprInput" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" data-close="balModal" class="bg-slate-800 text-slate-200 font-semibold text-sm py-3 rounded-xl border border-slate-700">Отмена</button>
-        <button type="button" id="btnSaveBalances" class="bg-emerald-500 text-slate-950 font-bold text-sm py-3 rounded-xl">Сохранить</button>
-      </div>
+      <button type="button" id="btnSaveBybit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm py-3 rounded-xl">Сохранить Bybit</button>
     </div>
   </div>
 
-  <!-- Модалка долга -->
-  <div id="debtModal" class="modal-overlay" data-modal="debtModal">
-    <div class="w-full max-w-[480px] max-h-[90vh] overflow-y-auto bg-[#131a27] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+  <!-- Модалка: Добавление/редактирование долга -->
+  <div id="debtModal" class="modal-overlay">
+    <div class="w-full max-w-[480px] max-h-[85vh] overflow-y-auto bg-[#131a27] border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="debtModalTitle" class="text-base font-bold text-white">Добавить банк / долг</h3>
-        <button type="button" data-close="debtModal" class="text-slate-400 hover:text-white p-1.5">✕</button>
+        <h3 id="debtModalTitle" class="text-base font-bold text-white">Добавить долг</h3>
+        <button type="button" data-close="debtModal" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
       <div class="space-y-3 text-xs">
-        <div><label class="block text-slate-400 mb-1">Название банка</label><input id="debtName" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-slate-400 mb-1">Тип</label><select id="debtType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"><option value="Кредит">Кредит</option><option value="Кредитка">Кредитка</option><option value="Рассрочка">Рассрочка</option></select></div>
-          <div><label class="block text-slate-400 mb-1">Общий долг (₽)</label><input id="debtAmount" type="number" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
-        </div>
-        <div><label class="block text-slate-400 mb-1">Комментарий</label><input id="debtNote" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
+        <input id="debtName" type="text" placeholder="Название банка" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        <input id="debtTotal" type="number" step="0.01" placeholder="Общая сумма долга (₽)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        <input id="debtComment" type="text" placeholder="Комментарий" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
         <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex justify-between items-center">
             <span class="font-bold text-slate-200">График платежей</span>
-            <button type="button" id="btnAddScheduleRow" class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/25">+ Платёж</button>
+            <button type="button" id="btnAddSchedRow" class="text-[11px] text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">+ Платёж</button>
           </div>
-          <div id="debtScheduleRows" class="space-y-2"></div>
-          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-            <span class="text-slate-400">По графику: <strong id="schedSumVal" class="text-white">0 ₽</strong></span>
-            <button type="button" id="btnApplyScheduleSum" class="text-[11px] font-semibold text-sky-400 bg-sky-500/10 px-2 py-1 rounded-lg border border-sky-500/25">Вписать в долг</button>
-          </div>
+          <div id="debtSchedRows" class="space-y-2"></div>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" data-close="debtModal" class="bg-slate-800 text-slate-200 font-semibold text-sm py-3 rounded-xl border border-slate-700">Отмена</button>
-        <button type="button" id="btnSaveDebt" class="bg-emerald-500 text-slate-950 font-bold text-sm py-3 rounded-xl">Сохранить</button>
-      </div>
+      <button type="button" id="btnSaveDebt" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 rounded-xl">Сохранить долг</button>
     </div>
   </div>
 
   <script>
     (function () {
       'use strict';
-      const STORAGE_KEY = 'finbalance_deniz_cloud_v1';
-      const SB_KEY = 'finbalance_sb_creds_v1';
-      const RATE_KEY = 'finbalance_rate_cache_v1';
+      const STORAGE_KEY = 'finance_mobile_pwa_v4';
+      const SB_KEY = 'finance_mobile_sb_creds';
       const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+      function todayIso() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function fmt(n, d = 0) {
+        const v = Number(n);
+        if (!isFinite(v)) return '0';
+        return v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
       const DEFAULT_STATE = {
         rate: 1.6228,
-        tryBalance: 431413.22,
+        usdRate: 88.50,
+        tryBalance: 350000,
         tryMinBalance: 25000,
         tryRateGross: 38.0,
         tryTax: 17.5,
         autoCapitalize: true,
         lastInterestDate: todayIso(),
         rubCards: [
-          { id: 'rc1', name: 'Т-Банк', balance: 95000 },
-          { id: 'rc2', name: 'Сбербанк', balance: 85220 },
-          { id: 'rc3', name: 'Озон Карта', balance: 50000 },
-          { id: 'rc4', name: 'Наличные', balance: 25000 }
+          { id: 'c1', name: 'Основная карта РФ', balance: 255220 }
         ],
+        bybit: { balanceUsd: 887.51, cashbackUsd: 42.46, apr: 10.89 },
         debts: [
-          { id: 'd1', name: 'Яндекс Банк', type: 'Рассрочка', total: 80862, comment: 'Супер Сплит', schedule: [{ id: 's1', date: '2026-12-24', amount: 42110 }, { id: 's2', date: '2027-01-24', amount: 38752 }] },
-          { id: 'd2', name: 'Банк России', type: 'Кредит', total: 141477.4, comment: '40817...9543', schedule: [{ id: 's3', date: '2027-01-16', amount: 21229 }] },
-          { id: 'd3', name: 'Т-Банк', type: 'Кредитка', total: 176126, comment: 'Грейс-период', schedule: [{ id: 's4', date: '2027-01-17', amount: 108486 }] },
-          { id: 'd4', name: 'Сбербанк', type: 'Кредитка', total: 148521.51, comment: '•• 3559', schedule: [{ id: 's5', date: '2027-01-31', amount: 15601.22 }] }
+          {
+            id: 'd1', name: 'Яндекс Банк', total: 80862, comment: 'Супер Сплит',
+            schedule: [
+              { id: 's1', date: '2026-12-24', amount: 42110 },
+              { id: 's2', date: '2027-01-08', amount: 1111 },
+              { id: 's3', date: '2027-01-24', amount: 37641 }
+            ]
+          },
+          {
+            id: 'd2', name: 'Банк России', total: 141477.40, comment: 'Потреб. кредит',
+            schedule: [
+              { id: 'b1', date: '2027-01-16', amount: 21229 },
+              { id: 'b2', date: '2027-02-16', amount: 21229 },
+              { id: 'b3', date: '2027-03-16', amount: 21229 }
+            ]
+          }
         ],
         transactions: [
-          { id: 't1', date: '2026-12-19', desc: 'Начальный баланс DenizBank (TRY)', amount: 431413.22, currency: 'TRY' },
-          { id: 't2', date: '2026-12-19', desc: 'Начальный баланс Карты РФ (RUB)', amount: 255220, currency: 'RUB' },
-          { id: 't3', date: '2026-12-16', desc: 'Банк России: платёж за декабрь 2026', amount: -21229, currency: 'RUB' }
+          { id: 't1', date: '2026-12-19', desc: 'Şok Market (Bybit)', amount: -2.18, currency: 'USD' },
+          { id: 't2', date: '2026-12-19', desc: 'UGUR TAVUKCULUK SILI (Bybit)', amount: -10.80, currency: 'USD' },
+          { id: 't3', date: '2026-12-19', desc: 'TASKIN BUFE (Bybit)', amount: -2.59, currency: 'USD' },
+          { id: 't4', date: '2026-12-16', desc: 'Банк России: платёж за декабрь', amount: -21229, currency: 'RUB' }
         ]
       };
 
       let state = loadLocal();
-      let txType = 'income';
-      let editingTxId = null;
+      let currentTxType = 'income';
       let editingDebtId = null;
-      const expandedDebts = {};
-
-      function clone(o) { return JSON.parse(JSON.stringify(o)); }
-      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-      function fmt(n, d = 0) { const v = Number(n); return isFinite(v) ? v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }) : '0'; }
-      function todayIso() { return new Date().toISOString().slice(0, 10); }
-      function shortDate(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] : iso; }
-      function monthLabel(ym) { const p = String(ym || '').split('-'); return p.length === 2 ? (MONTHS[parseInt(p[1],10)-1] || p[1]) + ' ' + p[0] : ym; }
-
-      function getRubBalance() {
-        return (state.rubCards || []).reduce((s, c) => s + (Number(c.balance) || 0), 0);
-      }
-
-      function setRubBalance(newTotal) {
-        const cards = state.rubCards || [];
-        if (!cards.length) {
-          state.rubCards = [{ id: 'rc1', name: 'Основная карта РФ', balance: Number(newTotal) || 0 }];
-          return;
-        }
-        const diff = (Number(newTotal) || 0) - getRubBalance();
-        cards[0].balance = Math.max(0, (Number(cards[0].balance) || 0) + diff);
-      }
 
       function loadLocal() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = Object.assign(clone(DEFAULT_STATE), JSON.parse(raw));
-            if (!Array.isArray(parsed.transactions) || parsed.transactions.length === 0) {
-              parsed.transactions = clone(DEFAULT_STATE.transactions);
-            }
-            if (typeof parsed.autoCapitalize !== 'boolean') {
-              parsed.autoCapitalize = true;
-            }
-            if (!parsed.lastInterestDate) {
-              parsed.lastInterestDate = todayIso();
-            }
-            return parsed;
+            const p = JSON.parse(raw);
+            if (!p.bybit) p.bybit = clone(DEFAULT_STATE.bybit);
+            if (!Array.isArray(p.rubCards)) p.rubCards = [{ id: 'c1', name: 'Карты РФ', balance: Number(p.rubBalance)||0 }];
+            if (!Array.isArray(p.transactions) || !p.transactions.length) p.transactions = clone(DEFAULT_STATE.transactions);
+            if (!p.usdRate) p.usdRate = 88.50;
+            return p;
           }
         } catch (_) {}
         return clone(DEFAULT_STATE);
       }
-
-      function applyDailyCapitalization() {
-        if (!state.autoCapitalize) {
-          state.lastInterestDate = todayIso();
-          saveLocal();
-          return;
-        }
-        const todayStr = todayIso();
-        const lastStr = state.lastInterestDate || todayStr;
-        if (lastStr >= todayStr) return;
-
-        const lastMs = new Date(lastStr + 'T00:00:00Z').getTime();
-        const todayMs = new Date(todayStr + 'T00:00:00Z').getTime();
-        const diffDays = Math.floor((todayMs - lastMs) / 86400000);
-        if (diffDays <= 0 || diffDays > 365) {
-          state.lastInterestDate = todayStr;
-          saveLocal();
-          return;
-        }
-
-        const netRate = (Number(state.tryRateGross) || 0) * (1 - (Number(state.tryTax) || 0) / 100);
-        const dailyRate = (netRate / 100) / 365;
-        let totalInterest = 0;
-
-        for (let i = 0; i < diffDays; i++) {
-          const earn = Math.max(0, (Number(state.tryBalance) || 0) - (Number(state.tryMinBalance) || 0));
-          const dayInt = earn * dailyRate;
-          if (dayInt > 0) {
-            state.tryBalance = (Number(state.tryBalance) || 0) + dayInt;
-            totalInterest += dayInt;
-          }
-        }
-
-        state.lastInterestDate = todayStr;
-        if (totalInterest > 0.01) {
-          state.transactions.unshift({
-            id: 'int_' + Date.now(),
-            date: todayStr,
-            desc: 'DenizBank: капитализация (' + diffDays + ' дн.)',
-            amount: Number(totalInterest.toFixed(2)),
-            currency: 'TRY'
-          });
-        }
-        saveLocal();
-      }
-
       function saveLocal() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       }
+      function getRubBalance() {
+        return (state.rubCards || []).reduce((s, c) => s + (Number(c.balance) || 0), 0);
+      }
+      function setRubBalance(newVal) {
+        if (!state.rubCards || !state.rubCards.length) state.rubCards = [{ id: 'c1', name: 'Основная карта РФ', balance: 0 }];
+        const diff = newVal - getRubBalance();
+        state.rubCards[0].balance = (Number(state.rubCards[0].balance) || 0) + diff;
+      }
 
+      function applyDailyCapitalization() {
+        if (!state.autoCapitalize) return;
+        const today = todayIso();
+        const last = state.lastInterestDate || today;
+        if (last >= today) return;
+        const days = Math.floor((new Date(today + 'T00:00:00') - new Date(last + 'T00:00:00')) / 86400000);
+        if (days <= 0) return;
+        const netRate = (Number(state.tryRateGross) || 0) * (1 - (Number(state.tryTax) || 0) / 100);
+        const dailyRate = (netRate / 100) / 365;
+        let earning = Math.max(0, (Number(state.tryBalance) || 0) - (Number(state.tryMinBalance) || 0));
+        let accrued = 0;
+        for (let i = 0; i < days; i++) {
+          const interest = earning * dailyRate;
+          earning += interest;
+          accrued += interest;
+        }
+        if (accrued > 0.01) {
+          state.tryBalance = (Number(state.tryBalance) || 0) + accrued;
+          state.transactions.unshift({
+            id: 'cap_' + Date.now(), date: today,
+            desc: 'Капитализация DenizBank (' + days + ' дн.)',
+            amount: +accrued.toFixed(2), currency: 'TRY'
+          });
+        }
+        state.lastInterestDate = today;
+        saveLocal();
+      }
+
+      function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
+      function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
       function showStatus(id, msg, ok) {
         const el = document.getElementById(id);
         if (!el) return;
-        el.className = 'p-2.5 rounded-xl font-medium ' + (ok ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
+        el.className = 'text-xs p-2.5 rounded-xl font-medium break-all ' + (ok ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300');
         el.textContent = msg;
       }
 
-      function openModal(id) { document.getElementById(id)?.classList.add('open'); }
-      function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
-
-      function switchTab(tab, title) {
+      function switchTab(tabId, title) {
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById('tab-' + tab)?.classList.add('active');
+        const t = document.getElementById('tab-' + tabId);
+        if (t) t.classList.add('active');
         document.querySelectorAll('.nav-btn').forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.classList.toggle('active', active);
-          b.classList.toggle('text-emerald-400', active);
-          b.classList.toggle('text-slate-400', !active);
+          const a = b.dataset.tab === tabId;
+          b.classList.toggle('text-emerald-400', a);
+          b.classList.toggle('text-slate-400', !a);
         });
-        document.getElementById('headerTitle').textContent = title;
+        if (title) document.getElementById('headerTitle').textContent = title;
       }
 
-      function setTxType(t) {
-        txType = t;
-        document.querySelectorAll('.tx-type-btn').forEach(b => {
-          const active = b.dataset.txType === t;
-          b.className = active
-            ? 'tx-type-btn py-2 rounded-xl font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-            : 'tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700';
-        });
-        const wrap = document.getElementById('txCurrencyWrap');
-        const isTr = t === 'transfer' || t === 'transfer_rub_try';
-        wrap.style.opacity = isTr ? '0.4' : '1';
-        wrap.style.pointerEvents = isTr ? 'none' : 'auto';
+      function renderSimulator() {
+        const transferTry = Number(document.getElementById('simSlider').value) || 0;
+        const rate = state.rate || 1.6228;
+        const earning = Math.max(0, (Number(state.tryBalance)||0) - (Number(state.tryMinBalance)||0));
+        const newEarning = Math.max(0, earning - transferTry);
+        const netRate = (Number(state.tryRateGross)||0) * (1 - (Number(state.tryTax)||0) / 100);
+        const dr = (netRate / 100) / 365;
+        const oldM = earning * (Math.pow(1 + dr, 30) - 1);
+        const newM = newEarning * (Math.pow(1 + dr, 30) - 1);
+        document.getElementById('simCurrentRate').textContent = '1 ₺ = ' + rate.toFixed(4).replace('.', ',') + ' ₽';
+        document.getElementById('simTransferTryBadge').textContent = fmt(transferTry, 0) + ' ₺';
+        document.getElementById('simRubReceived').textContent = fmt(transferTry * rate, 0) + ' ₽';
+        document.getElementById('simNewPrincipal').textContent = fmt(newEarning, 0) + ' ₺';
+        document.getElementById('simNewDaily').textContent = fmt(newEarning * dr, 2) + ' ₺';
+        document.getElementById('simLossMonthly').textContent = '-' + fmt((oldM - newM) * rate, 0) + ' ₽ / мес';
       }
 
-      function getSupabaseConfig() {
-        const url = (document.getElementById('sbUrl')?.value || '').trim().replace(/\/+$/, '');
-        const key = (document.getElementById('sbKey')?.value || '').trim();
-        const table = (document.getElementById('sbTable')?.value || 'finance_state').trim() || 'finance_state';
-        return { url, key, table };
+      function renderAll() {
+        const rate = Number(state.rate) || 1.6228;
+        const usdRate = Number(state.usdRate) || 88.50;
+        const tryBal = Number(state.tryBalance) || 0;
+        const rubBal = getRubBalance();
+        const bybitUsd = Number(state.bybit?.balanceUsd) || 0;
+        const bybitRub = bybitUsd * usdRate;
+        const tryInRub = tryBal * rate;
+        const totalLiq = tryInRub + rubBal + bybitRub;
+        const totalDebt = (state.debts || []).reduce((s, d) => s + (Number(d.total) || 0), 0);
+        const netPos = totalLiq - totalDebt;
+        const cov = totalDebt > 0 ? Math.round((netPos / totalDebt) * 100) : 100;
+        const netRate = (Number(state.tryRateGross)||0) * (1 - (Number(state.tryTax)||0) / 100);
+
+        document.getElementById('headerRate').textContent = '1 ₺ = ' + rate.toFixed(4).replace('.', ',') + ' ₽';
+        document.getElementById('netPositionVal').textContent = (netPos >= 0 ? '+' : '') + fmt(netPos, 0) + ' ₽';
+        document.getElementById('netPositionTry').textContent = '≈ ' + fmt(netPos / rate, 0) + ' ₺';
+        document.getElementById('coverageBadge').textContent = (cov >= 0 ? '+' : '') + cov + '%';
+        document.getElementById('totalLiquidityVal').textContent = fmt(totalLiq, 0) + ' ₽';
+        document.getElementById('totalLiquidityTry').textContent = '≈ ' + fmt(totalLiq / rate, 0) + ' ₺';
+        document.getElementById('totalDebtOverviewVal').textContent = fmt(totalDebt, 0) + ' ₽';
+        document.getElementById('totalDebtOverviewTry').textContent = '≈ ' + fmt(totalDebt / rate, 0) + ' ₺';
+
+        document.getElementById('overviewNetRateBadge').textContent = netRate.toFixed(2).replace('.', ',') + '%';
+        document.getElementById('overviewTryVal').textContent = fmt(tryBal, 0) + ' ₺';
+        document.getElementById('overviewTryInRub').textContent = '≈ ' + fmt(tryInRub, 0) + ' ₽';
+        document.getElementById('overviewRubVal').textContent = fmt(rubBal, 0) + ' ₽';
+        document.getElementById('overviewRubInTry').textContent = '≈ ' + fmt(rubBal / rate, 0) + ' ₺';
+
+        document.getElementById('overviewBybitUsd').textContent = '$' + fmt(bybitUsd, 2);
+        document.getElementById('overviewBybitCb').textContent = '+$' + fmt(state.bybit?.cashbackUsd || 0, 2);
+        document.getElementById('overviewBybitAprBadge').textContent = 'Earn ' + fmt(state.bybit?.apr || 0, 2) + '%';
+        document.getElementById('overviewBybitRub').textContent = '≈ ' + fmt(bybitRub, 0) + ' ₽';
+        document.getElementById('overviewBybitTry').textContent = '≈ ' + fmt(bybitRub / rate, 0) + ' ₺';
+
+        // DenizBank
+        const earning = Math.max(0, tryBal - (Number(state.tryMinBalance)||0));
+        const dr = (netRate / 100) / 365;
+        const dailyTry = earning * dr;
+        const isComp = document.getElementById('compoundToggle').checked;
+        const monthlyTry = isComp ? earning * (Math.pow(1 + dr, 30) - 1) : dailyTry * 30;
+        document.getElementById('denizTotalTry').textContent = fmt(tryBal, 2) + ' ₺';
+        document.getElementById('denizTotalRub').textContent = '≈ ' + fmt(tryInRub, 0) + ' ₽ по текущему курсу';
+        document.getElementById('denizMinBal').textContent = fmt(state.tryMinBalance || 0, 2) + ' ₺';
+        document.getElementById('denizEarningBal').textContent = fmt(earning, 2) + ' ₺';
+        document.getElementById('denizBalInput').value = tryBal;
+        document.getElementById('denizMinInput').value = state.tryMinBalance || 0;
+        document.getElementById('denizGrossInput').value = state.tryRateGross || 0;
+        document.getElementById('denizTaxInput').value = state.tryTax || 0;
+        document.getElementById('dailyNetTry').textContent = '+' + fmt(dailyTry, 2) + ' ₺';
+        document.getElementById('dailyNetRub').textContent = '≈ +' + fmt(dailyTry * rate, 0) + ' ₽';
+        document.getElementById('monthlyNetTry').textContent = '+' + fmt(monthlyTry, 0) + ' ₺';
+        document.getElementById('monthlyNetRub').textContent = '≈ +' + fmt(monthlyTry * rate, 0) + ' ₽';
+        renderSimulator();
+
+        // Совет по переводу лир + ближайшие платежи
+        const upcoming = [];
+        (state.debts || []).forEach(d => (d.schedule || []).forEach(s => {
+          if (s.date && Number(s.amount) > 0) upcoming.push({ iso: s.date, title: d.name, amount: Number(s.amount) });
+        }));
+        upcoming.sort((a, b) => a.iso.localeCompare(b.iso));
+
+        const advEl = document.getElementById('transferAdviceList');
+        const monthMap = {};
+        upcoming.forEach(u => { const ym = u.iso.slice(0, 7); monthMap[ym] = (monthMap[ym] || 0) + u.amount; });
+        const months = Object.keys(monthMap).sort();
+        let remRub = rubBal;
+        advEl.innerHTML = months.length ? months.map(ym => {
+          const due = monthMap[ym];
+          const [y, m] = ym.split('-');
+          const lbl = MONTHS[parseInt(m, 10) - 1] + ' ' + y;
+          const before = remRub;
+          remRub -= due;
+          if (remRub >= 0) {
+            return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div><div class="font-semibold text-slate-200">${esc(lbl)}</div><div class="text-[11px] text-slate-400">Платежи: ${fmt(due)} ₽ · Остаток: ${fmt(remRub)} ₽</div></div>
+              <span class="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-lg">0 ₺</span>
+            </div>`;
+          }
+          const shortRub = before > 0 ? due - before : due;
+          remRub = 0;
+          return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+            <div><div class="font-semibold text-amber-200">${esc(lbl)}</div><div class="text-[11px] text-amber-300/80">Платежи: ${fmt(due)} ₽ · Не хватает: ${fmt(shortRub)} ₽</div></div>
+            <span class="font-bold text-amber-400">${fmt(Math.ceil(shortRub / rate))} ₺</span>
+          </div>`;
+        }).join('') : '<div class="text-slate-400 text-center py-2">Добавьте долги с графиком платежей.</div>';
+
+        document.getElementById('upcomingTimeline').innerHTML = upcoming.length ? upcoming.slice(0, 6).map(u => {
+          const p = u.iso.split('-');
+          return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/70 text-xs">
+            <div class="flex items-center gap-2.5"><span class="font-bold text-slate-300 bg-slate-800 px-2 py-0.5 rounded-lg">${p[2]}.${p[1]}</span><span>${esc(u.title)}</span></div>
+            <span class="font-bold text-amber-400">${fmt(u.amount)} ₽</span>
+          </div>`;
+        }).join('') : '<div class="text-xs text-slate-400 text-center">Ближайших платежей нет.</div>';
+
+        // Долги
+        document.getElementById('debtsTabTotal').textContent = fmt(totalDebt, 2) + ' ₽';
+        document.getElementById('debtsList').innerHTML = (state.debts || []).map(d => `
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div><div class="text-sm font-bold text-white">${esc(d.name)}</div><div class="text-xs text-slate-400">${esc(d.comment || '')}</div></div>
+              <div class="text-sm font-extrabold text-amber-400">${fmt(d.total, 2)} ₽</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" data-d-act="edit" data-id="${esc(d.id)}" class="text-[11px] font-semibold bg-sky-500/10 text-sky-300 py-1.5 rounded-xl">Изменить</button>
+              <button type="button" data-d-act="del" data-id="${esc(d.id)}" class="text-[11px] font-semibold bg-rose-500/10 text-rose-300 py-1.5 rounded-xl">Удалить</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Операции
+        const txs = state.transactions || [];
+        document.getElementById('txCountBadge').textContent = txs.length + ' записей';
+        document.getElementById('txList').innerHTML = txs.map(t => {
+          const pos = Number(t.amount) >= 0;
+          const sym = t.currency === 'TRY' ? '₺' : (t.currency === 'USD' ? '$' : '₽');
+          return `<div class="glass-card rounded-2xl p-3 flex justify-between items-center gap-2">
+            <div class="min-w-0"><div class="text-xs font-semibold text-white truncate">${esc(t.desc)}</div><div class="text-[11px] text-slate-400">${esc(t.date)} · ${esc(t.currency)}</div></div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold ${pos ? 'text-emerald-400' : 'text-rose-400'}">${pos ? '+' : ''}${fmt(t.amount, 2)} ${sym}</span>
+              <button type="button" data-t-act="del" data-id="${esc(t.id)}" class="text-slate-500 hover:text-rose-400 text-xs px-1">✕</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        document.getElementById('setRate').value = rate;
+        document.getElementById('setUsdRate').value = usdRate;
       }
 
-      function saveSbCreds(cfg) {
-        try { localStorage.setItem(SB_KEY, JSON.stringify(cfg)); } catch (_) {}
-      }
-
+      // Supabase REST API
       function loadSbCreds() {
         try {
           const raw = localStorage.getItem(SB_KEY);
-          if (!raw) return;
-          const c = JSON.parse(raw);
-          if (c.url) document.getElementById('sbUrl').value = c.url;
-          if (c.key) document.getElementById('sbKey').value = c.key;
-          if (c.table) document.getElementById('sbTable').value = c.table;
+          if (raw) {
+            const c = JSON.parse(raw);
+            if (c.url) document.getElementById('sbUrl').value = c.url;
+            if (c.key) document.getElementById('sbKey').value = c.key;
+            if (c.table) document.getElementById('sbTable').value = c.table;
+          }
         } catch (_) {}
       }
-
+      function getSbConfig() {
+        const url = (document.getElementById('sbUrl').value || '').trim().replace(/\/+$/, '');
+        const key = (document.getElementById('sbKey').value || '').trim();
+        const table = (document.getElementById('sbTable').value || 'finance_state').trim() || 'finance_state';
+        try { localStorage.setItem(SB_KEY, JSON.stringify({ url, key, table })); } catch (_) {}
+        return { url, key, table };
+      }
       async function cloudSave() {
-        const cfg = getSupabaseConfig();
-        if (!cfg.url || !cfg.key) { showStatus('cloudStatus', 'Укажите Project URL и API Key Supabase.', false); return; }
-        saveSbCreds(cfg);
+        const cfg = getSbConfig();
+        if (!cfg.url || !cfg.key) return showStatus('cloudStatus', 'Укажите Project URL и API Key.', false);
         try {
-          const endpoint = cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?on_conflict=id';
-          const res = await fetch(endpoint, {
+          const res = await fetch(cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?on_conflict=id', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -593,404 +743,261 @@
             },
             body: JSON.stringify({ id: 'default', payload: state, data: state, updated_at: new Date().toISOString() })
           });
-          if (!res.ok) {
-            let details = '';
-            try { details = await res.text(); } catch (_) {}
-            throw new Error('HTTP ' + res.status + (details ? ' — ' + details : ''));
-          }
+          if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + await res.text());
           showStatus('cloudStatus', '✓ Данные сохранены в облако Supabase!', true);
-        } catch (err) {
-          showStatus('cloudStatus', 'Ошибка сохранения: ' + err.message, false);
+        } catch (e) {
+          showStatus('cloudStatus', 'Ошибка сохранения: ' + e.message, false);
         }
       }
-
       async function cloudLoad() {
-        const cfg = getSupabaseConfig();
-        if (!cfg.url || !cfg.key) { showStatus('cloudStatus', 'Укажите Project URL и API Key Supabase.', false); return; }
-        saveSbCreds(cfg);
+        const cfg = getSbConfig();
+        if (!cfg.url || !cfg.key) return showStatus('cloudStatus', 'Укажите Project URL и API Key.', false);
         try {
-          const endpoint = cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?id=eq.default&select=payload,data';
-          const res = await fetch(endpoint, {
+          const res = await fetch(cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table) + '?id=eq.default&select=payload,data', {
             headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
           });
-          if (!res.ok) {
-            let details = '';
-            try { details = await res.text(); } catch (_) {}
-            throw new Error('HTTP ' + res.status + (details ? ' — ' + details : ''));
-          }
+          if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + await res.text());
           const rows = await res.json();
-          const cloudData = Array.isArray(rows) && rows.length ? (rows[0].payload || rows[0].data) : null;
-          if (cloudData) {
-            state = Object.assign(clone(DEFAULT_STATE), cloudData);
+          const loaded = rows?.[0]?.payload || rows?.[0]?.data;
+          if (loaded) {
+            state = loaded;
             saveLocal();
             renderAll();
             showStatus('cloudStatus', '✓ Данные загружены из облака!', true);
           } else {
-            showStatus('cloudStatus', 'В облаке пока нет записи id=default.', false);
+            showStatus('cloudStatus', 'В облаке пока нет записи.', false);
           }
-        } catch (err) {
-          showStatus('cloudStatus', 'Ошибка загрузки: ' + err.message, false);
+        } catch (e) {
+          showStatus('cloudStatus', 'Ошибка загрузки: ' + e.message, false);
         }
       }
 
-      async function fetchDailyRate(notify = false) {
+      async function fetchDailyRates() {
         try {
-          const res = await fetch('https://open.er-api.com/v6/latest/TRY');
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          const rub = data?.rates?.RUB;
-          if (rub && rub > 0) {
-            state.rate = Number(rub.toFixed(4));
-            const stamp = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-            localStorage.setItem(RATE_KEY, JSON.stringify({ rate: state.rate, stamp }));
-            document.getElementById('rateMeta').textContent = 'курс ' + stamp;
-            saveLocal();
-            renderAll();
-            if (notify) showStatus('settingsStatus', '✓ Курс обновлён: 1 ₺ = ' + state.rate.toFixed(4).replace('.', ',') + ' ₽', true);
-          }
-        } catch (_) {
-          try {
-            const cached = JSON.parse(localStorage.getItem(RATE_KEY) || 'null');
-            if (cached?.rate) {
-              state.rate = cached.rate;
-              document.getElementById('rateMeta').textContent = 'кэш ' + cached.stamp;
-            }
-          } catch (_) {}
-          if (notify) showStatus('settingsStatus', 'Не удалось обновить курс онлайн, используется кэш.', false);
+          const [tryRes, usdRes] = await Promise.all([
+            fetch('https://open.er-api.com/v6/latest/TRY'),
+            fetch('https://open.er-api.com/v6/latest/USD')
+          ]);
+          const [tryData, usdData] = await Promise.all([tryRes.json(), usdRes.json()]);
+          if (tryData?.rates?.RUB) state.rate = Number(tryData.rates.RUB.toFixed(4));
+          if (usdData?.rates?.RUB) state.usdRate = Number(usdData.rates.RUB.toFixed(2));
+          saveLocal();
+          renderAll();
+        } catch (_) {}
+      }
+
+      // События
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab, b.dataset.title)));
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o.id); }));
+
+      document.getElementById('cardDeniz').addEventListener('click', () => switchTab('deniz', 'DenizBank'));
+      document.getElementById('cardRub').addEventListener('click', () => {
+        document.getElementById('rubCardsRows').innerHTML = (state.rubCards || []).map(c =>
+          `<div class="rub-row grid grid-cols-[1fr_110px_auto] gap-2">
+            <input class="rc-name bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" value="${esc(c.name)}" />
+            <input class="rc-bal bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" type="number" step="0.01" value="${c.balance}" />
+            <button type="button" class="rc-del px-2 text-rose-400">×</button>
+          </div>`
+        ).join('');
+        openModal('rubCardsModal');
+      });
+      document.getElementById('btnAddRubCard').addEventListener('click', () => {
+        document.getElementById('rubCardsRows').insertAdjacentHTML('beforeend',
+          `<div class="rub-row grid grid-cols-[1fr_110px_auto] gap-2">
+            <input class="rc-name bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" placeholder="Банк" />
+            <input class="rc-bal bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" type="number" step="0.01" value="0" />
+            <button type="button" class="rc-del px-2 text-rose-400">×</button>
+          </div>`
+        );
+      });
+      document.getElementById('rubCardsRows').addEventListener('click', e => {
+        if (e.target.closest('.rc-del')) e.target.closest('.rub-row').remove();
+      });
+      document.getElementById('btnSaveRubCards').addEventListener('click', () => {
+        const list = [];
+        document.querySelectorAll('#rubCardsRows .rub-row').forEach((r, i) => {
+          const name = r.querySelector('.rc-name').value.trim() || ('Карта ' + (i + 1));
+          const bal = parseFloat(r.querySelector('.rc-bal').value) || 0;
+          list.push({ id: 'c' + Date.now() + i, name, balance: bal });
+        });
+        state.rubCards = list;
+        saveLocal(); renderAll(); closeModal('rubCardsModal');
+      });
+
+      document.getElementById('cardBybit').addEventListener('click', () => {
+        document.getElementById('bybitBalInput').value = state.bybit?.balanceUsd ?? 0;
+        document.getElementById('bybitCbInput').value = state.bybit?.cashbackUsd ?? 0;
+        document.getElementById('bybitAprInput').value = state.bybit?.apr ?? 0;
+        openModal('bybitModal');
+      });
+      document.getElementById('btnSaveBybit').addEventListener('click', () => {
+        state.bybit = {
+          balanceUsd: parseFloat(document.getElementById('bybitBalInput').value) || 0,
+          cashbackUsd: parseFloat(document.getElementById('bybitCbInput').value) || 0,
+          apr: parseFloat(document.getElementById('bybitAprInput').value) || 0
+        };
+        saveLocal(); renderAll(); closeModal('bybitModal');
+      });
+
+      document.getElementById('btnSaveDenizParams').addEventListener('click', () => {
+        const b = parseFloat(document.getElementById('denizBalInput').value);
+        const m = parseFloat(document.getElementById('denizMinInput').value);
+        const g = parseFloat(document.getElementById('denizGrossInput').value);
+        const t = parseFloat(document.getElementById('denizTaxInput').value);
+        if (!isNaN(b)) state.tryBalance = b;
+        if (!isNaN(m)) state.tryMinBalance = m;
+        if (!isNaN(g)) state.tryRateGross = g;
+        if (!isNaN(t)) state.tryTax = t;
+        state.autoCapitalize = document.getElementById('compoundToggle').checked;
+        saveLocal(); renderAll();
+      });
+      document.getElementById('compoundToggle').addEventListener('change', () => {
+        state.autoCapitalize = document.getElementById('compoundToggle').checked;
+        saveLocal(); renderAll();
+      });
+      document.getElementById('simSlider').addEventListener('input', renderSimulator);
+
+      document.getElementById('btnOpenTxModal').addEventListener('click', () => {
+        document.getElementById('txDesc').value = '';
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txDate').value = todayIso();
+        openModal('txModal');
+      });
+      document.querySelectorAll('.tx-type-btn').forEach(btn => btn.addEventListener('click', () => {
+        currentTxType = btn.dataset.txType;
+        document.querySelectorAll('.tx-type-btn').forEach(b => {
+          const a = b.dataset.txType === currentTxType;
+          b.className = a
+            ? 'tx-type-btn py-2 rounded-xl font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'tx-type-btn py-2 rounded-xl font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        });
+      }));
+      document.getElementById('btnAddTransaction').addEventListener('click', () => {
+        const desc = document.getElementById('txDesc').value.trim() || 'Операция';
+        const amt = parseFloat(document.getElementById('txAmount').value);
+        const cur = document.getElementById('txCurrency').value;
+        const dt = document.getElementById('txDate').value || todayIso();
+        if (isNaN(amt) || amt <= 0) return;
+
+        if (currentTxType === 'transfer') {
+          const rubDelta = amt * state.rate;
+          state.tryBalance -= amt;
+          setRubBalance(getRubBalance() + rubDelta);
+          state.transactions.unshift({ id: 't' + Date.now(), date: dt, desc: desc + ' (TRY→RUB)', amount: -amt, currency: 'TRY', meta: { kind: 'transfer', rubDelta } });
+        } else if (currentTxType === 'transfer_rub_try') {
+          const tryDelta = amt / state.rate;
+          setRubBalance(getRubBalance() - amt);
+          state.tryBalance += tryDelta;
+          state.transactions.unshift({ id: 't' + Date.now(), date: dt, desc: desc + ' (RUB→TRY)', amount: -amt, currency: 'RUB', meta: { kind: 'transfer_rub_try', tryDelta } });
+        } else {
+          const signed = currentTxType === 'expense' ? -amt : amt;
+          if (cur === 'TRY') state.tryBalance += signed;
+          else if (cur === 'USD') state.bybit.balanceUsd = Math.max(0, (Number(state.bybit.balanceUsd)||0) + signed);
+          else setRubBalance(getRubBalance() + signed);
+          state.transactions.unshift({ id: 't' + Date.now(), date: dt, desc, amount: signed, currency: cur });
         }
+        saveLocal(); renderAll(); closeModal('txModal');
+      });
+
+      document.getElementById('txList').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-t-act="del"]');
+        if (!btn) return;
+        const idx = state.transactions.findIndex(t => t.id === btn.dataset.id);
+        if (idx === -1) return;
+        const tx = state.transactions[idx];
+        if (tx.meta?.kind === 'transfer') { state.tryBalance -= Number(tx.amount)||0; setRubBalance(getRubBalance() - (Number(tx.meta.rubDelta)||0)); }
+        else if (tx.meta?.kind === 'transfer_rub_try') { setRubBalance(getRubBalance() - (Number(tx.amount)||0)); state.tryBalance -= Number(tx.meta.tryDelta)||0; }
+        else if (tx.currency === 'TRY') state.tryBalance -= Number(tx.amount)||0;
+        else if (tx.currency === 'USD') state.bybit.balanceUsd = Math.max(0, (Number(state.bybit.balanceUsd)||0) - (Number(tx.amount)||0));
+        else setRubBalance(getRubBalance() - (Number(tx.amount)||0));
+        state.transactions.splice(idx, 1);
+        saveLocal(); renderAll();
+      });
+
+      // Долги
+      function addSchedRow(date = '', amount = '') {
+        document.getElementById('debtSchedRows').insertAdjacentHTML('beforeend',
+          `<div class="sched-row grid grid-cols-[1fr_110px_auto] gap-2">
+            <input type="date" class="sd-date bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white" value="${esc(date)}" />
+            <input type="number" step="0.01" class="sd-amt bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white" placeholder="₽" value="${amount}" />
+            <button type="button" class="sd-del px-2 text-rose-400">×</button>
+          </div>`
+        );
       }
-
-      function appendScheduleRow(dateVal = '', amountVal = '') {
-        const box = document.getElementById('debtScheduleRows');
-        const row = document.createElement('div');
-        row.className = 'schedule-row grid grid-cols-[1fr_1fr_auto] gap-2 items-center';
-        row.innerHTML =
-          '<input type="date" value="' + esc(dateVal) + '" class="sched-date bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />' +
-          '<input type="number" step="0.01" value="' + esc(amountVal) + '" placeholder="Сумма ₽" class="sched-amount bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />' +
-          '<button type="button" class="btn-rm-sched w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 font-bold">×</button>';
-        box.appendChild(row);
-        updateSchedSum();
-      }
-
-      function updateSchedSum() {
-        let sum = 0;
-        document.querySelectorAll('#debtScheduleRows .sched-amount').forEach(i => { const v = parseFloat(i.value); if (!isNaN(v) && v > 0) sum += v; });
-        document.getElementById('schedSumVal').textContent = fmt(sum, 0) + ' ₽';
-      }
-
-      function renderSimulator() {
-        const tr = Number(document.getElementById('simSlider').value) || 0;
-        const rate = state.rate || 1.6228;
-        const earning = Math.max(0, state.tryBalance - state.tryMinBalance);
-        const newEarn = Math.max(0, earning - tr);
-        const net = state.tryRateGross * (1 - state.tryTax / 100);
-        const daily = (net / 100) / 365;
-        const oldM = earning * (Math.pow(1 + daily, 30) - 1);
-        const newM = newEarn * (Math.pow(1 + daily, 30) - 1);
-        document.getElementById('simTransferTryBadge').textContent = fmt(tr, 0) + ' ₺';
-        document.getElementById('simCurrentRate').textContent = '1 ₺ = ' + rate.toFixed(4).replace('.', ',') + ' ₽';
-        document.getElementById('simRubReceived').textContent = fmt(tr * rate, 0) + ' ₽';
-        document.getElementById('simNewPrincipal').textContent = fmt(newEarn, 0) + ' ₺';
-        document.getElementById('simNewDaily').textContent = fmt(newEarn * daily, 2) + ' ₺';
-        document.getElementById('simLossMonthly').textContent = '-' + fmt((oldM - newM) * rate, 0) + ' ₽ / мес';
-      }
-
-      function renderAll() {
-        const rate = state.rate || 1.6228;
-        const tryBal = Number(state.tryBalance) || 0;
-        const rubBal = getRubBalance();
-        const totalDebt = state.debts.reduce((s, d) => s + (Number(d.total) || 0), 0);
-        const liqRub = tryBal * rate + rubBal;
-        const netRub = liqRub - totalDebt;
-        const netRate = state.tryRateGross * (1 - state.tryTax / 100);
-
-        document.getElementById('headerRate').textContent = '1 ₺ = ' + rate.toFixed(4).replace('.', ',') + ' ₽';
-        document.getElementById('netPositionVal').textContent = (netRub >= 0 ? '+' : '') + fmt(netRub, 0) + ' ₽';
-        document.getElementById('netPositionTry').textContent = '≈ ' + (netRub >= 0 ? '+' : '') + fmt(netRub / rate, 0) + ' ₺';
-        document.getElementById('coverageBadge').textContent = totalDebt > 0 ? Math.round((netRub / totalDebt) * 100) + '% к долгу' : '100%';
-        document.getElementById('totalLiquidityVal').textContent = fmt(liqRub, 0) + ' ₽';
-        document.getElementById('totalLiquidityTry').textContent = '≈ ' + fmt(liqRub / rate, 0) + ' ₺';
-        document.getElementById('totalDebtOverviewVal').textContent = fmt(totalDebt, 0) + ' ₽';
-        document.getElementById('totalDebtOverviewTry').textContent = '≈ ' + fmt(totalDebt / rate, 0) + ' ₺';
-
-        document.getElementById('overviewNetRateBadge').textContent = netRate.toFixed(1) + '%';
-        document.getElementById('overviewTryVal').textContent = fmt(tryBal, 0) + ' ₺';
-        document.getElementById('overviewTryInRub').textContent = '≈ ' + fmt(tryBal * rate, 0) + ' ₽';
-        document.getElementById('overviewRubVal').textContent = fmt(rubBal, 0) + ' ₽';
-        document.getElementById('overviewRubInTry').textContent = '≈ ' + fmt(rubBal / rate, 0) + ' ₺';
-
-        // График платежей и совет
-        const upcoming = [];
-        state.debts.forEach(d => (d.schedule || []).forEach(s => { if (s.date && s.amount > 0) upcoming.push({ iso: s.date, title: d.name, amount: Number(s.amount) }); }));
-        upcoming.sort((a, b) => a.iso.localeCompare(b.iso));
-
-        const monthMap = {};
-        upcoming.forEach(u => { const ym = u.iso.slice(0, 7); monthMap[ym] = (monthMap[ym] || 0) + u.amount; });
-        let remRub = rubBal;
-        const adviceHtml = Object.keys(monthMap).sort().map(ym => {
-          const due = monthMap[ym];
-          const before = remRub;
-          remRub -= due;
-          if (remRub >= 0) {
-            return '<div class="flex justify-between items-center gap-2 p-2.5 rounded-xl bg-slate-900/70 border border-slate-800"><div><div class="font-semibold text-slate-200">' + esc(monthLabel(ym)) + '</div><div class="text-[11px] text-slate-400">Платежи: ' + fmt(due,0) + ' ₽ · Остаток ₽: ' + fmt(remRub,0) + ' ₽</div></div><span class="font-bold text-emerald-400 shrink-0">0 ₺</span></div>';
-          }
-          const shortfallRub = before > 0 ? due - before : due;
-          const needTry = Math.ceil(shortfallRub / rate);
-          remRub = 0;
-          return '<div class="flex justify-between items-center gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25"><div><div class="font-semibold text-amber-200">' + esc(monthLabel(ym)) + '</div><div class="text-[11px] text-amber-300/80">Платежи: ' + fmt(due,0) + ' ₽ · Не хватает: ' + fmt(shortfallRub,0) + ' ₽</div></div><span class="font-bold text-amber-400 shrink-0">' + fmt(needTry,0) + ' ₺</span></div>';
-        }).join('');
-        document.getElementById('transferAdviceList').innerHTML = adviceHtml || '<div class="text-slate-400">Нет платежей по графику.</div>';
-
-        document.getElementById('upcomingTimeline').innerHTML = upcoming.length
-          ? upcoming.map(u => '<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs"><div class="flex items-center gap-2"><span class="font-bold text-slate-300 bg-slate-800 px-2 py-1 rounded-lg">' + esc(shortDate(u.iso)) + '</span><span>' + esc(u.title) + '</span></div><span class="font-bold text-amber-400">' + fmt(u.amount,0) + ' ₽</span></div>').join('')
-          : '<div class="text-xs text-slate-400">Нет ближайших платежей.</div>';
-
-        // DenizBank
-        const earn = Math.max(0, tryBal - state.tryMinBalance);
-        const dailyRate = (netRate / 100) / 365;
-        const dailyTry = earn * dailyRate;
-        const isComp = document.getElementById('compoundToggle').checked;
-        const monthlyTry = isComp ? earn * (Math.pow(1 + dailyRate, 30) - 1) : dailyTry * 30;
-        document.getElementById('denizTotalTry').textContent = fmt(tryBal, 2) + ' ₺';
-        document.getElementById('denizTotalRub').textContent = '≈ ' + fmt(tryBal * rate, 0) + ' ₽';
-        document.getElementById('denizMinBal').textContent = fmt(state.tryMinBalance, 2) + ' ₺';
-        document.getElementById('denizEarningBal').textContent = fmt(earn, 2) + ' ₺';
-        document.getElementById('dailyNetTry').textContent = '+' + fmt(dailyTry, 2) + ' ₺';
-        document.getElementById('dailyNetRub').textContent = '≈ +' + fmt(dailyTry * rate, 0) + ' ₽';
-        document.getElementById('monthlyNetTry').textContent = '+' + fmt(monthlyTry, 0) + ' ₺';
-        document.getElementById('monthlyNetRub').textContent = '≈ +' + fmt(monthlyTry * rate, 0) + ' ₽';
-        document.getElementById('denizEditBal').value = tryBal;
-        document.getElementById('denizEditMin').value = state.tryMinBalance;
-        document.getElementById('denizEditGross').value = state.tryRateGross;
-        document.getElementById('denizEditTax').value = state.tryTax;
-        document.getElementById('compoundToggle').checked = Boolean(state.autoCapitalize);
-        renderSimulator();
-
-        // Долги
-        document.getElementById('debtsTabTotal').textContent = fmt(totalDebt, 2) + ' ₽';
-        document.getElementById('debtsList').innerHTML = state.debts.map(d => {
-          const sched = (d.schedule || []).slice().sort((a,b)=>a.date.localeCompare(b.date));
-          const exp = Boolean(expandedDebts[d.id]);
-          return '<div class="glass-card rounded-2xl p-4 space-y-2.5">' +
-            '<div class="flex justify-between"><div><div class="text-sm font-bold text-white">' + esc(d.name) + '</div><div class="text-xs text-slate-400">' + esc(d.comment || d.type) + '</div></div><div class="text-sm font-extrabold text-amber-400">' + fmt(d.total,2) + ' ₽</div></div>' +
-            (exp ? '<div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1 text-xs">' + (sched.map(s=>'<div class="flex justify-between"><span>'+esc(shortDate(s.date))+'</span><span class="font-bold text-amber-400">'+fmt(s.amount,2)+' ₽</span></div>').join('') || '<div class="text-slate-400">Пусто</div>') + '</div>' : '') +
-            '<div class="grid grid-cols-3 gap-2">' +
-              '<button type="button" data-d-act="sched" data-id="'+esc(d.id)+'" class="text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 py-2 rounded-xl border border-emerald-500/25">График ('+sched.length+')</button>' +
-              '<button type="button" data-d-act="edit" data-id="'+esc(d.id)+'" class="text-[11px] font-semibold bg-sky-500/10 text-sky-300 py-2 rounded-xl border border-sky-500/25">Изменить</button>' +
-              '<button type="button" data-d-act="del" data-id="'+esc(d.id)+'" class="text-[11px] font-semibold bg-rose-500/10 text-rose-300 py-2 rounded-xl border border-rose-500/25">Удалить</button>' +
-            '</div></div>';
-        }).join('');
-
-        // Операции
-        const txs = state.transactions.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-        document.getElementById('txCountBadge').textContent = txs.length + ' записей';
-        document.getElementById('txList').innerHTML = txs.length ? txs.map(t => {
-          const pos = Number(t.amount) >= 0;
-          const sym = t.currency === 'TRY' ? '₺' : '₽';
-          return '<div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-semibold text-white truncate">' + esc(t.desc) + '</div><div class="text-slate-400">' + esc(shortDate(t.date)) + ' · ' + esc(t.currency) + '</div></div><div class="flex items-center gap-2 shrink-0"><span class="font-bold ' + (pos?'text-emerald-400':'text-rose-400') + '">' + (pos?'+':'') + fmt(t.amount,2) + ' ' + sym + '</span><button type="button" data-t-act="del" data-id="'+esc(t.id)+'" class="text-slate-500 hover:text-rose-400 px-1.5">✕</button></div></div>';
-        }).join('') : '<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Операций пока нет.</div>';
-
-        // Настройки
-        document.getElementById('setRate').value = state.rate;
-        document.getElementById('setMinBal').value = state.tryMinBalance;
-        document.getElementById('setGrossRate').value = state.tryRateGross;
-        document.getElementById('setTaxRate').value = state.tryTax;
-      }
-
-      function initEvents() {
-        document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab, b.dataset.title)));
-        document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
-        document.getElementById('cardDeniz').addEventListener('click', () => switchTab('deniz', 'DenizBank'));
-        document.getElementById('cardRub').addEventListener('click', () => {
-          const box = document.getElementById('rubCardsRows');
-          box.innerHTML = (state.rubCards || []).map(c => '<div class="rub-card-row grid grid-cols-[1fr_110px_auto] gap-2"><input type="text" value="'+esc(c.name)+'" class="rc-name bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" /><input type="number" step="0.01" value="'+esc(c.balance)+'" class="rc-bal bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" /><button type="button" class="btn-rm-rc w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 font-bold">×</button></div>').join('');
-          openModal('rubCardsModal');
+      document.getElementById('btnAddSchedRow').addEventListener('click', () => addSchedRow());
+      document.getElementById('debtSchedRows').addEventListener('click', e => {
+        if (e.target.closest('.sd-del')) e.target.closest('.sched-row').remove();
+      });
+      document.getElementById('btnAddDebt').addEventListener('click', () => {
+        editingDebtId = null;
+        document.getElementById('debtModalTitle').textContent = 'Добавить долг';
+        document.getElementById('debtName').value = '';
+        document.getElementById('debtTotal').value = '';
+        document.getElementById('debtComment').value = '';
+        document.getElementById('debtSchedRows').innerHTML = '';
+        addSchedRow();
+        openModal('debtModal');
+      });
+      document.getElementById('btnSaveDebt').addEventListener('click', () => {
+        const name = document.getElementById('debtName').value.trim();
+        const total = parseFloat(document.getElementById('debtTotal').value) || 0;
+        const comment = document.getElementById('debtComment').value.trim();
+        if (!name) return;
+        const schedule = [];
+        document.querySelectorAll('#debtSchedRows .sched-row').forEach((r, i) => {
+          const d = r.querySelector('.sd-date').value;
+          const a = parseFloat(r.querySelector('.sd-amt').value);
+          if (d && a > 0) schedule.push({ id: 's' + Date.now() + i, date: d, amount: a });
         });
-        document.getElementById('btnAddRubCardRow').addEventListener('click', () => {
-          const div = document.createElement('div');
-          div.className = 'rub-card-row grid grid-cols-[1fr_110px_auto] gap-2';
-          div.innerHTML = '<input type="text" placeholder="Карта" class="rc-name bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" /><input type="number" step="0.01" value="0" class="rc-bal bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" /><button type="button" class="btn-rm-rc w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 font-bold">×</button>';
-          document.getElementById('rubCardsRows').appendChild(div);
-        });
-        document.getElementById('rubCardsRows').addEventListener('click', e => { if (e.target.classList.contains('btn-rm-rc')) e.target.closest('.rub-card-row')?.remove(); });
-        document.getElementById('btnSaveRubCards').addEventListener('click', () => {
-          const list = [];
-          document.querySelectorAll('#rubCardsRows .rub-card-row').forEach((r, i) => {
-            const name = r.querySelector('.rc-name').value.trim() || ('Карта ' + (i+1));
-            const balance = parseFloat(r.querySelector('.rc-bal').value) || 0;
-            list.push({ id: 'rc_' + Date.now() + '_' + i, name, balance });
-          });
-          state.rubCards = list;
-          saveLocal(); renderAll(); closeModal('rubCardsModal');
-        });
-
-        document.getElementById('btnOpenTxModal').addEventListener('click', () => {
-          editingTxId = null;
-          document.getElementById('txDesc').value = '';
-          document.getElementById('txAmount').value = '';
-          document.getElementById('txDate').value = todayIso();
-          setTxType('income');
-          openModal('txModal');
-        });
-        document.querySelectorAll('.tx-type-btn').forEach(b => b.addEventListener('click', () => setTxType(b.dataset.txType)));
-        document.getElementById('btnAddTransaction').addEventListener('click', () => {
-          const desc = document.getElementById('txDesc').value.trim() || 'Операция';
-          const amt = parseFloat(document.getElementById('txAmount').value);
-          const date = document.getElementById('txDate').value || todayIso();
-          if (isNaN(amt) || amt <= 0) return;
-
-          if (txType === 'transfer') {
-            const rubRec = amt * state.rate;
-            state.tryBalance -= amt;
-            setRubBalance(getRubBalance() + rubRec);
-            state.transactions.unshift({ id: 't'+Date.now(), date, desc: desc + ' (≈ ' + fmt(rubRec,0) + ' ₽)', amount: -amt, currency: 'TRY', meta: { kind: 'transfer', rubDelta: rubRec } });
-          } else if (txType === 'transfer_rub_try') {
-            const tryRec = amt / state.rate;
-            setRubBalance(getRubBalance() - amt);
-            state.tryBalance += tryRec;
-            state.transactions.unshift({ id: 't'+Date.now(), date, desc: desc + ' (≈ ' + fmt(tryRec,0) + ' ₺)', amount: -amt, currency: 'RUB', meta: { kind: 'transfer_rub_try', tryDelta: tryRec } });
-          } else {
-            const cur = document.getElementById('txCurrency').value;
-            const signed = txType === 'expense' ? -amt : amt;
-            if (cur === 'TRY') state.tryBalance += signed; else setRubBalance(getRubBalance() + signed);
-            state.transactions.unshift({ id: 't'+Date.now(), date, desc, amount: signed, currency: cur });
-          }
-          saveLocal(); renderAll(); closeModal('txModal');
-        });
-
-        document.getElementById('txList').addEventListener('click', e => {
-          const btn = e.target.closest('button[data-t-act="del"]');
-          if (!btn) return;
-          const idx = state.transactions.findIndex(t => t.id === btn.dataset.id);
-          if (idx === -1) return;
-          const tx = state.transactions[idx];
-          if (tx.meta?.kind === 'transfer') { state.tryBalance -= Number(tx.amount)||0; setRubBalance(getRubBalance()-(Number(tx.meta.rubDelta)||0)); }
-          else if (tx.meta?.kind === 'transfer_rub_try') { setRubBalance(getRubBalance()-(Number(tx.amount)||0)); state.tryBalance -= Number(tx.meta.tryDelta)||0; }
-          else if (tx.currency === 'TRY') state.tryBalance -= Number(tx.amount)||0;
-          else setRubBalance(getRubBalance()-(Number(tx.amount)||0));
-          state.transactions.splice(idx, 1);
+        const obj = { id: editingDebtId || ('d' + Date.now()), name, total, comment, schedule };
+        if (editingDebtId) {
+          const i = state.debts.findIndex(x => x.id === editingDebtId);
+          if (i !== -1) state.debts[i] = obj;
+        } else state.debts.push(obj);
+        saveLocal(); renderAll(); closeModal('debtModal');
+      });
+      document.getElementById('debtsList').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-d-act]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.dAct === 'del') {
+          state.debts = state.debts.filter(d => d.id !== id);
           saveLocal(); renderAll();
-        });
-
-        document.getElementById('btnSaveDenizParams').addEventListener('click', () => {
-          const newBal = parseFloat(document.getElementById('denizEditBal').value);
-          if (!isNaN(newBal) && newBal >= 0) {
-            state.tryBalance = newBal;
-          }
-          const newMin = parseFloat(document.getElementById('denizEditMin').value);
-          if (!isNaN(newMin) && newMin >= 0) state.tryMinBalance = newMin;
-          const newGross = parseFloat(document.getElementById('denizEditGross').value);
-          if (!isNaN(newGross) && newGross >= 0) state.tryRateGross = newGross;
-          const newTax = parseFloat(document.getElementById('denizEditTax').value);
-          if (!isNaN(newTax) && newTax >= 0) state.tryTax = newTax;
-          saveLocal();
-          renderAll();
-          showStatus('denizStatus', '✓ Параметры вклада сохранены!', true);
-        });
-        document.getElementById('compoundToggle').addEventListener('change', (e) => {
-          state.autoCapitalize = e.target.checked;
-          if (state.autoCapitalize && !state.lastInterestDate) {
-            state.lastInterestDate = todayIso();
-          }
-          saveLocal();
-          renderAll();
-        });
-        document.getElementById('simSlider').addEventListener('input', renderSimulator);
-
-        document.getElementById('btnOpenBalModal').addEventListener('click', () => {
-          document.getElementById('editTry').value = state.tryBalance;
-          document.getElementById('editRub').value = getRubBalance();
-          openModal('balModal');
-        });
-        document.getElementById('btnSaveBalances').addEventListener('click', () => {
-          state.tryBalance = parseFloat(document.getElementById('editTry').value) || 0;
-          setRubBalance(parseFloat(document.getElementById('editRub').value) || 0);
-          saveLocal(); renderAll(); closeModal('balModal');
-        });
-
-        document.getElementById('btnAddScheduleRow').addEventListener('click', () => appendScheduleRow());
-        document.getElementById('debtScheduleRows').addEventListener('click', e => { if (e.target.classList.contains('btn-rm-sched')) { e.target.closest('.schedule-row')?.remove(); updateSchedSum(); } });
-        document.getElementById('debtScheduleRows').addEventListener('input', updateSchedSum);
-        document.getElementById('btnApplyScheduleSum').addEventListener('click', () => {
-          let sum = 0;
-          document.querySelectorAll('#debtScheduleRows .sched-amount').forEach(i => { const v = parseFloat(i.value); if (!isNaN(v) && v > 0) sum += v; });
-          if (sum > 0) document.getElementById('debtAmount').value = sum;
-        });
-
-        document.getElementById('btnOpenAddDebt').addEventListener('click', () => {
-          editingDebtId = null;
-          document.getElementById('debtModalTitle').textContent = 'Добавить банк / долг';
-          document.getElementById('debtName').value = '';
-          document.getElementById('debtAmount').value = '';
-          document.getElementById('debtNote').value = '';
-          document.getElementById('debtScheduleRows').innerHTML = '';
-          appendScheduleRow();
-          openModal('debtModal');
-        });
-        document.getElementById('btnSaveDebt').addEventListener('click', () => {
-          const name = document.getElementById('debtName').value.trim();
-          const type = document.getElementById('debtType').value;
-          const total = parseFloat(document.getElementById('debtAmount').value) || 0;
-          const comment = document.getElementById('debtNote').value.trim();
-          if (!name) return;
-          const schedule = [];
-          document.querySelectorAll('#debtScheduleRows .schedule-row').forEach((r, i) => {
-            const date = r.querySelector('.sched-date').value;
-            const amount = parseFloat(r.querySelector('.sched-amount').value);
-            if (date && amount > 0) schedule.push({ id: 's_'+Date.now()+'_'+i, date, amount });
-          });
-          const obj = { id: editingDebtId || ('d_'+Date.now()), name, type, total, comment, schedule };
-          if (!editingDebtId) state.debts.push(obj);
-          else { const i = state.debts.findIndex(d => d.id === editingDebtId); if (i !== -1) state.debts[i] = obj; }
-          saveLocal(); renderAll(); closeModal('debtModal');
-        });
-        document.getElementById('debtsList').addEventListener('click', e => {
-          const btn = e.target.closest('button[data-d-act]');
-          if (!btn) return;
-          const id = btn.dataset.id;
+        } else {
           const d = state.debts.find(x => x.id === id);
           if (!d) return;
-          if (btn.dataset.dAct === 'sched') { expandedDebts[id] = !expandedDebts[id]; renderAll(); }
-          else if (btn.dataset.dAct === 'del') { state.debts = state.debts.filter(x => x.id !== id); saveLocal(); renderAll(); }
-          else if (btn.dataset.dAct === 'edit') {
-            editingDebtId = id;
-            document.getElementById('debtModalTitle').textContent = 'Редактировать долг';
-            document.getElementById('debtName').value = d.name;
-            document.getElementById('debtType').value = d.type;
-            document.getElementById('debtAmount').value = d.total;
-            document.getElementById('debtNote').value = d.comment || '';
-            const box = document.getElementById('debtScheduleRows');
-            box.innerHTML = '';
-            (d.schedule || []).forEach(s => appendScheduleRow(s.date, s.amount));
-            if (!(d.schedule || []).length) appendScheduleRow();
-            openModal('debtModal');
-          }
-        });
+          editingDebtId = d.id;
+          document.getElementById('debtModalTitle').textContent = 'Редактировать долг';
+          document.getElementById('debtName').value = d.name;
+          document.getElementById('debtTotal').value = d.total;
+          document.getElementById('debtComment').value = d.comment || '';
+          document.getElementById('debtSchedRows').innerHTML = '';
+          (d.schedule || []).forEach(s => addSchedRow(s.date, s.amount));
+          openModal('debtModal');
+        }
+      });
 
-        document.getElementById('btnSaveSettings').addEventListener('click', () => {
-          state.rate = parseFloat(document.getElementById('setRate').value) || state.rate;
-          state.tryMinBalance = parseFloat(document.getElementById('setMinBal').value) || 0;
-          state.tryRateGross = parseFloat(document.getElementById('setGrossRate').value) || 0;
-          state.tryTax = parseFloat(document.getElementById('setTaxRate').value) || 0;
-          saveLocal(); renderAll();
-          showStatus('settingsStatus', '✓ Параметры применены.', true);
-        });
-        document.getElementById('btnRefreshRate').addEventListener('click', () => fetchDailyRate(true));
-        document.getElementById('btnCloudSave').addEventListener('click', cloudSave);
-        document.getElementById('btnCloudLoad').addEventListener('click', cloudLoad);
-        document.getElementById('btnResetDefaults').addEventListener('click', () => {
-          state = clone(DEFAULT_STATE);
-          saveLocal(); renderAll();
-          showStatus('settingsStatus', 'Данные сброшены к состоянию на 19 дек 2026.', true);
-        });
-      }
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        const r = parseFloat(document.getElementById('setRate').value);
+        const u = parseFloat(document.getElementById('setUsdRate').value);
+        if (r > 0) state.rate = r;
+        if (u > 0) state.usdRate = u;
+        saveLocal(); renderAll();
+      });
+      document.getElementById('btnFetchRates').addEventListener('click', fetchDailyRates);
+      document.getElementById('btnCloudSave').addEventListener('click', cloudSave);
+      document.getElementById('btnCloudLoad').addEventListener('click', cloudLoad);
+      document.getElementById('btnResetDefault').addEventListener('click', () => {
+        state = clone(DEFAULT_STATE);
+        saveLocal(); renderAll();
+      });
 
       document.addEventListener('DOMContentLoaded', () => {
-        initEvents();
         loadSbCreds();
         applyDailyCapitalization();
         renderAll();
-        fetchDailyRate(false);
+        fetchDailyRates();
       });
     })();
   </script>
