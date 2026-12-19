@@ -1377,27 +1377,43 @@
             const idx = state.transactions.findIndex(function (t) { return t.id === editingTxId; });
             if (idx !== -1) {
               const oldTx = state.transactions[idx];
-              if (oldTx.currency === 'TRY') {
+              if (oldTx.meta && oldTx.meta.kind === 'transfer') {
+                state.tryBalance -= Number(oldTx.amount) || 0;
+                state.rubBalance -= Number(oldTx.meta.rubDelta) || 0;
+              } else if (oldTx.currency === 'TRY') {
                 state.tryBalance -= Number(oldTx.amount) || 0;
               } else {
                 state.rubBalance -= Number(oldTx.amount) || 0;
               }
 
-              const currency = document.getElementById('txCurrency').value;
-              const signedAmt = currentTxType === 'expense' ? -rawAmt : rawAmt;
-              if (currency === 'TRY') {
-                state.tryBalance += signedAmt;
+              if (currentTxType === 'transfer') {
+                const rubReceived = rawAmt * state.rate;
+                state.tryBalance -= rawAmt;
+                state.rubBalance += rubReceived;
+                state.transactions[idx] = {
+                  id: oldTx.id,
+                  date: dateVal,
+                  desc: desc.replace(/\s*\(≈.*\)$/, '') + ' (≈ ' + fmt(rubReceived, 0) + ' ₽)',
+                  amount: -rawAmt,
+                  currency: 'TRY',
+                  meta: { kind: 'transfer', rubDelta: rubReceived }
+                };
               } else {
-                state.rubBalance += signedAmt;
+                const currency = document.getElementById('txCurrency').value;
+                const signedAmt = currentTxType === 'expense' ? -rawAmt : rawAmt;
+                if (currency === 'TRY') {
+                  state.tryBalance += signedAmt;
+                } else {
+                  state.rubBalance += signedAmt;
+                }
+                state.transactions[idx] = {
+                  id: oldTx.id,
+                  date: dateVal,
+                  desc: desc,
+                  amount: signedAmt,
+                  currency: currency
+                };
               }
-
-              state.transactions[idx] = {
-                id: oldTx.id,
-                date: dateVal,
-                desc: desc,
-                amount: signedAmt,
-                currency: currency
-              };
             }
             editingTxId = null;
           } else if (currentTxType === 'transfer') {
@@ -1409,7 +1425,8 @@
               date: dateVal,
               desc: desc + ' (≈ ' + fmt(rubReceived, 0) + ' ₽)',
               amount: -rawAmt,
-              currency: 'TRY'
+              currency: 'TRY',
+              meta: { kind: 'transfer', rubDelta: rubReceived }
             });
           } else {
             const currency = document.getElementById('txCurrency').value;
@@ -1500,7 +1517,8 @@
 
           const schedule = [];
           document.querySelectorAll('#debtScheduleRows .schedule-row').forEach(function (row, idx) {
-            const dVal = row.querySelector('.sched-date').value.trim();
+            const rawDate = row.querySelector('.sched-date').value.trim();
+            const dVal = rawDate ? normalizeTxDateToIso(rawDate) : '';
             const aVal = parseFloat(row.querySelector('.sched-amount').value);
             if (dVal && !isNaN(aVal) && aVal > 0) {
               schedule.push({
@@ -1592,7 +1610,10 @@
           if (btn.dataset.action === 'delete-tx') {
             const tx = state.transactions.find(function (t) { return t.id === id; });
             if (tx) {
-              if (tx.currency === 'TRY') {
+              if (tx.meta && tx.meta.kind === 'transfer') {
+                state.tryBalance -= Number(tx.amount) || 0;
+                state.rubBalance -= Number(tx.meta.rubDelta) || 0;
+              } else if (tx.currency === 'TRY') {
                 state.tryBalance -= Number(tx.amount) || 0;
               } else {
                 state.rubBalance -= Number(tx.amount) || 0;
@@ -1612,7 +1633,10 @@
             document.getElementById('txCurrency').value = tx.currency === 'TRY' ? 'TRY' : 'RUB';
             const iso = normalizeTxDateToIso(tx.date);
             document.getElementById('txDate').value = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : '2026-12-19';
-            setTxType((Number(tx.amount) || 0) < 0 ? 'expense' : 'income');
+            const txKind = (tx.meta && tx.meta.kind === 'transfer')
+              ? 'transfer'
+              : ((Number(tx.amount) || 0) < 0 ? 'expense' : 'income');
+            setTxType(txKind);
             openModal('txModal');
           }
         });
